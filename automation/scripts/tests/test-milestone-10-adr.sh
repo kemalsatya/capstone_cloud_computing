@@ -10,11 +10,11 @@ ARGO="$ROOT_DIR/automation/argocd/application.yaml"
 
 print_step "Menjalankan conformance check ADR-001 s.d. ADR-009 terhadap codebase & manifest"
 
-# ADR-001: Express 5 + pg-boss + worker-format
-if grep -q '"express"' "$PKG" && grep -q '"pg-boss"' "$PKG" && [[ -f "$ROOT_DIR/deployment/worker-format.yaml" ]]; then
-  record_pass "ADR-001 | Modular Monolith Express 5 + Async Worker (pg-boss & worker-format.yaml)"
+# ADR-001: Express 5 + pg-boss + worker-format & worker-scope
+if grep -q '"express"' "$PKG" && grep -q '"pg-boss"' "$PKG" && [[ -f "$ROOT_DIR/deployment/worker-format.yaml" && -f "$ROOT_DIR/deployment/worker-scope.yaml" ]]; then
+  record_pass "ADR-001 | Modular Monolith Express 5 + Async Workers (pg-boss, worker-format & worker-scope)"
 else
-  record_fail "ADR-001 | Express/pg-boss/worker-format tidak cocok"
+  record_fail "ADR-001 | Express/pg-boss/worker-format/worker-scope tidak cocok"
 fi
 
 # ADR-002: Shared PostgreSQL + tenant_id discriminator
@@ -36,11 +36,11 @@ else
   record_fail "ADR-004 | Argo CD / SHA-7 tag tidak sesuai"
 fi
 
-# ADR-005: PVC RWO 1Gi + Single-Node Pinning
-if grep -q "ReadWriteOnce" "$ROOT_DIR/deployment/pvc.yaml" && grep -q "journalfit-storage" "$DEP"; then
-  record_pass "ADR-005 | PVC ReadWriteOnce (1Gi) & Single-Node Pinning (journalfit-storage)"
+# ADR-005: PVC RWO 1Gi + Single-Node Pinning + Garage S3 Adapter
+if grep -q "ReadWriteOnce" "$ROOT_DIR/deployment/pvc.yaml" && grep -q "journalfit-storage" "$DEP" && grep -q '"@aws-sdk/client-s3"' "$PKG" && [[ -d "$ROOT_DIR/deployment/garage" ]]; then
+  record_pass "ADR-005 | PVC RWO (1Gi) + Single-Node Pinning & Garage S3 Object Storage (@aws-sdk/client-s3)"
 else
-  record_fail "ADR-005 | PVC RWO / nodeSelector tidak sesuai"
+  record_fail "ADR-005 | PVC RWO / nodeSelector / Garage S3 tidak sesuai"
 fi
 
 # ADR-006: Secret Separation & Trivy CI Gate
@@ -57,11 +57,11 @@ else
   record_fail "ADR-007 | /metrics atau slo-sli.md tidak ditemukan"
 fi
 
-# ADR-008: Backup/Restore & Deterministic OOXML Rule Engine ($0 AI fee)
-if grep -q '"jszip"' "$PKG" && grep -q '"fast-xml-parser"' "$PKG" && [[ -f "$ROOT_DIR/automation/scripts/db-backup-restore.sh" ]]; then
-  record_pass "ADR-008 | Isolated DB Backup/Restore & Native OOXML Engine (jszip + fast-xml-parser, \$0 AI fee)"
+# ADR-008: Backup/Restore, Native OOXML Engine & Scope AI Schema Validation
+if grep -q '"jszip"' "$PKG" && grep -q '"fast-xml-parser"' "$PKG" && grep -q '"ajv"' "$PKG" && [[ -f "$ROOT_DIR/automation/scripts/db-backup-restore.sh" ]]; then
+  record_pass "ADR-008 | Isolated DB/Garage Backup-Restore, Native OOXML (jszip+fast-xml-parser) & Scope AI (ajv)"
 else
-  record_fail "ADR-008 | jszip / fast-xml-parser / db-backup-restore.sh tidak lengkap"
+  record_fail "ADR-008 | jszip / fast-xml-parser / ajv / db-backup-restore.sh tidak lengkap"
 fi
 
 # ADR-009: Keycloak OIDC RS256 JWKS & Tenant Claim

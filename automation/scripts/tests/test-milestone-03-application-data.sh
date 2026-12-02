@@ -36,16 +36,16 @@ else
 fi
 
 print_step "4. Verifikasi migrasi, OpenAPI spec, worker & evidence"
-if [[ -f "$ROOT_DIR/source/migrations/001_add_keycloak_auth.sql" && -f "$ROOT_DIR/source/migrations/002_prd_format_foundation.sql" ]]; then
-  record_pass "M03-04 | Migrasi aditif 001 (Keycloak) & 002 (PRD Format/pg-boss) tersedia"
+if [[ -f "$ROOT_DIR/source/migrations/001_add_keycloak_auth.sql" && -f "$ROOT_DIR/source/migrations/002_prd_format_foundation.sql" && -f "$ROOT_DIR/source/migrations/003_tenant_admin.sql" ]]; then
+  record_pass "M03-04 | Migrasi aditif 001 (Keycloak), 002 (PRD Format/pg-boss), & 003 (Tenant Admin) tersedia"
 else
-  record_fail "M03-04 | File migrasi 001/002 hilang"
+  record_fail "M03-04 | File migrasi 001/002/003 hilang"
 fi
 
-if [[ -f "$ROOT_DIR/source/src/docs/openapi.yaml" && -f "$ROOT_DIR/source/src/worker.js" ]]; then
-  record_pass "M03-05 | OpenAPI spec & async worker (source/src/worker.js) tersedia"
+if [[ -f "$ROOT_DIR/source/src/docs/openapi.yaml" && -f "$ROOT_DIR/source/src/worker.js" && -f "$ROOT_DIR/source/src/modules/workers/scope.worker.js" && -f "$ROOT_DIR/source/src/modules/storage/s3-storage.js" ]]; then
+  record_pass "M03-05 | OpenAPI spec, async workers (format & scope AI), & Garage S3 storage adapter tersedia"
 else
-  record_fail "M03-05 | OpenAPI spec atau worker.js hilang"
+  record_fail "M03-05 | OpenAPI spec, worker, atau s3-storage.js hilang"
 fi
 
 if [[ -f "$ROOT_DIR/evidence/application-data/README.md" && -f "$ROOT_DIR/evidence/application-data/03_evidence.jpg" ]]; then

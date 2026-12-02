@@ -10,14 +10,14 @@
 
 | Field | Detail |
 | :--- | :--- |
-| **Scope** | Desain arsitektur end-to-end cloud-native sistem JournalFit: integrasi Identity Provider (Keycloak OIDC), API Gateway (Traefik Ingress), beban kerja komputasi (Express 5 backend pod ber-HPA), penyimpanan persisten (PVC RWO + PostgreSQL 17 multi-tenant), observabilitas (Prometheus & Grafana), serta jalur pengiriman otomatis (CI GitHub Actions & GitOps Argo CD). |
-| **Owner** | Anggota 1 (Implementasi modular monolith & integrasi JWKS), Anggota 2 (Topologi k3d, Ingress Traefik, manifest K8s, & boundaries), didukung Anggota 3 (Argo CD & CI/CD) dan Anggota 4 (Audit security context & isolasi tenant). |
-| **Source / Version** | `architecture/index.md`, `deployment/*.yaml`, `deployment/keycloak/*.yaml`, `source/src/app.js`, `source/src/common/middlewares/auth.js`, commit `1d7f827` (Keycloak OIDC baseline). |
-| **Timestamp** | Baseline arsitektur awal: 2026-11-09 \| Sinkronisasi Keycloak OIDC: 2026-11-22 |
-| **Method** | Analisis dekomposisi komponen C4 Container Level, pemetaan batas kepercayaan (*trust boundaries*), analisis batas kegagalan (*failure boundaries*), serta verifikasi runtime kluster k3d. |
-| **Observation** | Sistem memisahkan secara tegas antara Control Plane (CI/CD GitOps) dan Data Plane (Ingress, App, Keycloak, DB); seluruh trafik aplikasi diotentikasi via token RS256 terverifikasi JWKS; container berjalan dengan least-privilege (`UID 10001`, `drop ALL`); dependensi disk stateful dipusatkan pada PVC 1Gi dan DB relasional. |
-| **Interpretation** | Arsitektur modular monolith cloud-native berhasil menyeimbangkan efisiensi sumber daya (hemat RAM di lab lokal) dengan kesiapan skalabilitas produksi (*cloud-ready*) tanpa adanya tight coupling antar-modul. |
-| **Limitation** | PVC `ReadWriteOnce` (RWO) mengikat replika pod backend pada node worker tunggal (`k3d-capstone-agent-0`); Keycloak dev client masih menggunakan *Direct Access Grants* (password flow); dan koneksi DB antar-pod masih mengandalkan jaringan internal k3d/Docker tanpa mTLS. |
+| **Scope** | Desain arsitektur end-to-end cloud-native sistem JournalFit: integrasi Identity Provider (Keycloak OIDC), API Gateway (Traefik Ingress), beban kerja komputasi (Express 5 backend pod ber-HPA + async workers `worker-format` & `worker-scope` via `pg-boss`), penyimpanan persisten (`Garage S3` + PVC RWO + PostgreSQL 17 multi-tenant), observabilitas internal (`:9100`/`:9101` → Prometheus & Grafana), serta jalur pengiriman otomatis (CI GitHub Actions & GitOps Argo CD). |
+| **Owner** | Anggota 1 (Implementasi modular monolith, workers, Garage S3, Scope AI & JWKS), Anggota 2 (Topologi k3d, Ingress Traefik, manifest K8s, & boundaries), didukung Anggota 3 (Argo CD & CI/CD) dan Anggota 4 (Audit security context & isolasi tenant). |
+| **Source / Version** | `architecture/index.md`, `architecture/journalfit-architecture.archimate`, `deployment/*.yaml`, `deployment/keycloak/*.yaml`, `deployment/garage/*.yaml`, `source/src/app.js`, `source/src/worker.js`, commit `main` (`f2f81bf`, tag `be509cd`). |
+| **Timestamp** | Baseline arsitektur awal: 2026-11-09 \| Sinkronisasi Keycloak OIDC: 2026-11-22 \| Sinkronisasi PR #20 (Garage S3, Scope Worker, Internal Metrics): 2026-12-02 |
+| **Method** | Analisis dekomposisi komponen C4 Container Level & ArchiMate 3.2 (4 views), pemetaan batas kepercayaan (*trust boundaries*), analisis batas kegagalan (*failure boundaries*), serta verifikasi runtime kluster k3d. |
+| **Observation** | Sistem memisahkan secara tegas antara Control Plane (CI/CD GitOps) dan Data Plane (Ingress, App, `worker-format`, `worker-scope`, Keycloak, Garage S3, DB); seluruh trafik aplikasi diotentikasi via token RS256 terverifikasi JWKS; container berjalan dengan least-privilege (`UID 10001`, `drop ALL`); metrik dipisahkan ke port internal (`METRICS_PUBLIC=false`, `:9100` API & `:9101` worker). |
+| **Interpretation** | Arsitektur modular monolith + decoupled async workers berhasil menyeimbangkan efisiensi sumber daya (hemat RAM di lab lokal) dengan kesiapan skalabilitas produksi (*cloud-ready*) serta pemisahan beban CPU/IO (OOXML parsing, AI scope check, dan S3 storage). |
+| **Limitation** | Garage S3 dan PVC `ReadWriteOnce` (RWO) di lab berjalan pada node worker tunggal (`k3d-capstone-agent-0`, belum multi-AZ HA); `AI_MODE` default `mock` di lab (mode `groq` membutuhkan `GROQ_API_KEY`); Keycloak dev client masih menggunakan *Direct Access Grants*; koneksi DB antar-pod via `host.k3d.internal` belum memakai mTLS. |
 | **Decision Supported** | Mendukung **ADR-001** (Modular Monolith), **ADR-002** (PostgreSQL Multi-Tenancy), **ADR-003** (Non-root `UID 10001`), **ADR-004** (GitOps Argo CD), **ADR-005** (PVC Storage Pinning), dan **ADR-009** (Keycloak OIDC SSO). |
 
 ---
@@ -57,7 +57,7 @@
        |                                     |                                             |
        |   +---------------------------------+-----------------------------------------+   |
        |   | JournalFit Modular Monolith Backend (HPA Min: 2, Max: 3 Pods @ CPU 70%)   |   |
-       |   | - Image: journalfit-backend:latest (node:22-alpine, UID 10001, drop ALL) |   |
+       |   | - Image: journalfit-backend:<SHA-7> (node:22-alpine, UID 10001, drop ALL) |   |
        |   | - Probes: Liveness (/health/live) & Readiness (/health/ready)             |   |
        |   | - Auth Middleware: jose RS256 JWKS Cache + Tenant Claim + RBAC Enforcement|   |
        |   | - Secret Injection: DB_PASSWORD via K8s Secret (journalfit-backend-secret)|   |
