@@ -12,8 +12,8 @@
 | :--- | :--- |
 | **Scope** | Keputusan arsitektur fundamental sistem **JournalFit** (aplikasi, data & multi-tenancy, platform Kubernetes, GitOps CI/CD, keamanan, observabilitas, dan recovery). |
 | **Owner** | Anggota 1 (Aplikasi/Data), Anggota 2 (Platform/K8s), Anggota 3 (CI/CD & GitOps), Anggota 4 (Security, Observability, Recovery, FinOps). |
-| **Source / Version** | Repositori `capstone_cloud_computing` (Commit `7e8607b` / image tag `0c2cf92`, Express `5.3.0`, `pg-boss` `12.39.0`, `jszip` + `fast-xml-parser`, Node `22-alpine`, Keycloak `26.8.2`, PostgreSQL `17`, k3d/k3s, Argo CD). |
-| **Timestamp** | Disusun awal: 2026-11-18 \| Sinkronisasi PR #15/#16 (pg-boss, OOXML, 06 & 08): 2026-11-23 |
+| **Source / Version** | Repositori `capstone_cloud_computing` (Commit `f2f81bf` / image tag `be509cd`, Express `5.3.0`, `pg-boss` `12.39.0`, `jszip` + `fast-xml-parser`, `ajv` `8.20.0`, `@aws-sdk/client-s3`, Garage S3, Node `22-alpine`, Keycloak `26.8.2`, PostgreSQL `17`, k3d/k3s, Argo CD). |
+| **Timestamp** | Disusun awal: 2026-11-18 \| Sinkronisasi PR #15/#16: 2026-11-23 \| Sinkronisasi PR #19/#20 (Garage S3, Scope Worker AI, `host.k3d.internal`, Internal Metrics): 2026-12-02 |
 | **Method** | Evaluasi trade-off MADR (Context, Options, Decision, Consequences) terhadap batasan laptop lokal (8 GB RAM) dan kesiapan migrasi cloud. |
 | **Observation** | Seluruh 9 keputusan arsitektural kunci (ADR-001 s.d. ADR-009) telah diterapkan secara nyata dalam kode, manifest K8s, skrip CI/CD, Keycloak realm, dan skema DB. |
 | **Interpretation** | Tidak ada komponen yang dipilih secara asal; setiap pilihan teknologi menyeimbangkan isolasi tenant, keamanan kriptografis, portabilitas cloud, dan efisiensi sumber daya lokal. |
@@ -43,12 +43,12 @@
 Untuk membuktikan bahwa `ADR-001` s.d. `ADR-009` bukan sekadar dokumen teks melainkan benar-benar dipatuhi oleh kode sumber, manifest Kubernetes, dan pipeline CI/CD, dijalankan pengujian otomatis **Architecture Fitness Functions** melalui [`automation/scripts/tests/test-milestone-10-adr.sh`](../automation/scripts/tests/test-milestone-10-adr.sh) (log hasil tersimpan di [`adr-conformance-test.txt`](./adr-conformance-test.txt)):
 
 ```bash
-python automation/scripts/tests/test_milestone_10_adr.py
+bash automation/scripts/tests/test-milestone-10-adr.sh
 cd source && npm test
 ```
 
 - **Hasil Automated ADR Conformance Test:** **9/9 ADR LULUS (`[PASS]` 100% compliant)** terhadap `source/`, `deployment/`, dan `.github/workflows/ci.yaml`.
-- **Hasil Full Test Suite (Auth, OOXML Parser, Worker, OpenAPI):** **63/64 tests LULUS (`11 suites, 0 fail, 1 skipped local golden template`)**.
+- **Evolusi PR #20 (`f2f81bf`):** `ADR-001` kini diperluas dengan `worker-format` & `worker-scope` (`pg-boss`), `ADR-005` diperluas dengan adapter `Garage S3` (`STORAGE_DRIVER=s3`, fallback PVC lokal), `ADR-007` memisahkan metrik ke port internal (`:9100` API & `:9101` worker, `METRICS_PUBLIC=false`), dan `ADR-008` menambahkan modul `Scope AI` (`AI_MODE=mock|groq` + validasi skema `ajv`) di atas rule engine deterministik (`$0` AI fee).
 
 ---
 
@@ -58,7 +58,7 @@ Untuk menghasilkan gambar `10_evidence.jpg` yang bersih dan terbaca jelas saat p
 1. Buka terminal di root repositori `capstone_cloud_computing`, lalu jalankan:
    ```bash
    bash automation/scripts/capture-evidence-06-08-09-10.sh 10
-   python automation/scripts/tests/test_milestone_10_adr.py
+   bash automation/scripts/tests/test-milestone-10-adr.sh
    ```
 2. Skrip akan mencetak **Matriks ADR-001 s.d. ADR-009** beserta hasil **Automated ADR Conformance Test (9/9 PASS)** secara rapi di terminal.
 3. Ambil tangkapan layar (screenshot) penuh dari matriks dan hasil tes tersebut, lalu simpan sebagai:

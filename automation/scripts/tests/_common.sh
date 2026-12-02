@@ -44,6 +44,7 @@ ALLOW_PENDING="${ALLOW_PENDING:-false}"
 WITH_TRIVY="${WITH_TRIVY:-false}"
 WITH_LOAD_TEST="${WITH_LOAD_TEST:-false}"
 WITH_DRIFT_TEST="${WITH_DRIFT_TEST:-false}"
+KEEP_BACKUP="${KEEP_BACKUP:-false}"
 
 for arg in "$@"; do
   case "$arg" in
@@ -51,6 +52,7 @@ for arg in "$@"; do
     --with-trivy) WITH_TRIVY=true ;;
     --with-load-test) WITH_LOAD_TEST=true ;;
     --with-drift-test) WITH_DRIFT_TEST=true ;;
+    --keep-backup) KEEP_BACKUP=true ;;
   esac
 done
 

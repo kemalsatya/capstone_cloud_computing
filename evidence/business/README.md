@@ -12,12 +12,12 @@
 | :--- | :--- |
 | **Scope** | Justifikasi masalah bisnis akademik (*desk rejection* dan inefisiensi editorial), analisis pemangku kepentingan (*Authors*, *Journal Editors*, *Publishers*), alur transaksi utama (*core business workflow*), justifikasi adopsi karakteristik komputasi awan, evaluasi alternatif solusi yang ditolak, serta penetapan indikator keberhasilan (*success criteria*). |
 | **Owner** | Anggota 1 (Penyusunan use-case, entity model, & alur bisnis naskah) didukung seluruh anggota Tim 7 (Penilaian kelaikan cloud-native & keselarasan rubrik capstone). |
-| **Source / Version** | `JournalFit_Konsep_Proyek_M0_M1.docx`, `PRD_JournalFit_v0.1.md`, `source/src/modules/manuscripts/`, `decisions/ADR-001` s.d. `ADR-009`. |
-| **Timestamp** | Proposal M0: 2026-11-09 \| Pemutakhiran baseline M2: 2026-11-22 |
+| **Source / Version** | `JournalFit_Konsep_Proyek_M0_M1.docx`, `PRD_JournalFit_v0.1.md`, `source/src/modules/` (`manuscripts`, `parser`, `rules`, `ai`, `storage`, `tenant`, `workers`), `decisions/ADR-001` s.d. `ADR-009`, commit `main` (`f2f81bf`). |
+| **Timestamp** | Proposal M0: 2026-11-09 \| Pemutakhiran baseline M2: 2026-11-22 \| Sinkronisasi PR #20 (Scope AI & Garage S3): 2026-12-02 |
 | **Method** | Analisis kebutuhan domain penerbitan ilmiah, pemodelan proses bisnis (*BPMN/flow chart*), studi komparasi kelayakan platform (*SaaS vs Single-Tenant VM vs Cloud-Native Multi-Tenant*), serta pengujian transaksi naskah nyata pada lingkungan k3d. |
-| **Observation** | Lebih dari 30% naskah jurnal mengalami *desk rejection* hanya karena format administratif yang tidak sesuai panduan; editor membuang waktu 20–40 menit per naskah untuk cek manual; lonjakan naskah terjadi secara ekstrem (puncak beban hingga 10x) menjelang *deadline call-for-papers*. Solusi cloud multi-tenant memangkas waktu verifikasi menjadi `< 50 ms` dengan biaya operasional `$0.001125 / pemeriksaan` tanpa lisensi AI berbayar di v1. |
-| **Interpretation** | Beban kerja JournalFit sangat memenuhi kriteria *cloud-suitable* (bukan sekadar *hosted*) karena membutuhkan elastisitas penskalaan instan (*HPA autoscaling*), persistensi berkas terisolasi antar-organisasi jurnal (*multi-tenancy*), dan model biaya berbasis penggunaan yang efisien (*FinOps*). |
-| **Limitation** | Pada v1 (Milestone 2 baseline), analisis naskah difokuskan pada pemeriksaan aturan deterministik berbasis kode (`WORD_COUNT`, `ABSTRACT_CHECK`, `KEYWORDS_CHECK`) via library `mammoth`. Fitur AI Scope Recommender dan antrean asynchronous (`pg-boss`) dicatat secara jujur sebagai *roadmap v2* untuk menjaga keandalan pengujian baseline lab. |
+| **Observation** | Lebih dari 30% naskah jurnal mengalami *desk rejection* hanya karena format administratif yang tidak sesuai panduan; editor membuang waktu 20–40 menit per naskah untuk cek manual; lonjakan naskah terjadi secara ekstrem (puncak beban hingga 10x) menjelang *deadline call-for-papers*. Solusi cloud multi-tenant memangkas waktu verifikasi format deterministik menjadi `< 50 ms` (`$0` biaya API AI) dengan proyeksi unit-cost pilot IaaS terukur `$0.002836 / pemeriksaan` (asumsi 50.000/bulan, lihat Modul `09`). |
+| **Interpretation** | Beban kerja JournalFit sangat memenuhi kriteria *cloud-suitable* (bukan sekadar *hosted*) karena membutuhkan elastisitas penskalaan instan (*HPA autoscaling*), persistensi berkas terisolasi antar-organisasi jurnal (*multi-tenancy*), pemrosesan asinkron terpisah (`pg-boss` `worker-format` & `worker-scope`), dan model biaya berbasis penggunaan yang efisien (*FinOps*). |
+| **Limitation** | Pemeriksaan format deterministik (`FMT-001..009` via `jszip` + `fast-xml-parser`), antrean asinkron (`pg-boss` `format-check` & `scope-check`), object storage (`Garage S3`), dan modul AI Scope Checker (`source/src/modules/ai/`) kini sudah terimplementasi pada `main` (`f2f81bf`). Namun di lingkungan lab default, `AI_MODE=mock` digunakan agar pengujian tidak bergantung API eksternal (`groq` memerlukan `GROQ_API_KEY`), dan `Garage S3` berjalan single-node lokal (bukan multi-AZ HA — dicatat jujur sebagai peningkatan *Roadmap v2* produksi). |
 | **Decision Supported** | Mendukung **ADR-001** (Modular Monolith Express 5), **ADR-002** (Multi-Tenancy PostgreSQL), **ADR-008** (Deterministic Rule Engine pre-check), dan **ADR-009** (Keycloak OIDC Single Sign-On). |
 
 ---
@@ -39,12 +39,13 @@ Dalam ekosistem publikasi ilmiah, proses peer-review sering terhambat oleh masal
 ### C. Alur Kerja Inti (Core Business Transaction Workflow)
 ```text
   [Penulis] -> 1. Login Keycloak (OIDC) -> Ambil Bearer JWT (claim: tenant_id, role: author)
-            -> 2. POST /api/manuscripts/upload (.docx + header Authorization)
-                 ├── Simpan berkas ke PVC /app/uploads
-                 ├── Parser mammoth mengekstrak teks, kata, & metadata
-                 ├── Evaluasi aturan format terhadap database template tenant
+            -> 2. POST /api/manuscripts (.docx + header Authorization)
+                 ├── Simpan berkas ke Garage S3 (fallback PVC /app/uploads)
+                 ├── Antrekan job asinkron via pg-boss (format-check & scope-check)
+                 ├── worker-format: parser native OOXML (jszip + fast-xml-parser) cek FMT-001..009 ($0 AI)
+                 ├── worker-scope : evaluasi kesesuaian scope (AI_MODE=mock | groq, tervalidasi Ajv)
                  └── Hitung format_score (0-100) & simpan daftar temuan (findings)
-            -> 3. GET /api/manuscripts/{id}/report -> Laporan audit format instan (< 50 ms)
+            -> 3. GET /api/manuscripts/{id}/report -> Laporan audit format & scope
             -> 4. Unduh temuan -> Penulis memperbaiki dokumen -> Unggah ulang (revisi)
 ```
 

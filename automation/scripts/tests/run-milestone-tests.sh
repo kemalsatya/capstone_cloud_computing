@@ -15,7 +15,7 @@ FLAGS=()
 
 for arg in "$@"; do
   case "$arg" in
-    --allow-pending|--with-trivy|--with-load-test|--with-drift-test)
+    --allow-pending|--with-trivy|--with-load-test|--with-drift-test|--keep-backup)
       FLAGS+=("$arg")
       ;;
     -h|--help)

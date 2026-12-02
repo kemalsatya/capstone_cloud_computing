@@ -5,16 +5,30 @@ print_banner "[M08] Reliability, Self-Healing & Disaster Recovery RTO/RPO (LIVE)
 
 print_step "1. Live Backup & Isolated Restore Drill (menggunakan db-backup-restore.sh)"
 if docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^journalfit-postgres$'; then
-  BACKUP_OUT=$(bash "$ROOT_DIR/automation/scripts/db-backup-restore.sh" backup)
+  GARAGE_SKIP_FLAG=0
+  if ! curl -fsS "http://127.0.0.1:3900" >/dev/null 2>&1; then
+    GARAGE_SKIP_FLAG=1
+  fi
+  BACKUP_OUT=$(SKIP_GARAGE="$GARAGE_SKIP_FLAG" bash "$ROOT_DIR/automation/scripts/db-backup-restore.sh" backup 2>&1)
   echo "$BACKUP_OUT"
-  BACKUP_FILE=$(printf '%s\n' "$BACKUP_OUT" | sed -n 's/^\[SUCCESS\] Backup berhasil disimpan di: //p' | tail -n 1 | tr -d '\r')
-  if [[ -n "$BACKUP_FILE" && -s "$BACKUP_FILE" ]]; then
-    record_pass "M08-01 | Live pg_dump backup berhasil ($(basename "$BACKUP_FILE"))"
+  BACKUP_TARGET=$(printf '%s\n' "$BACKUP_OUT" | sed -n 's/^\[SUCCESS\] Backup tersimpan di: //p; s/^\[SUCCESS\] Backup berhasil disimpan di: //p' | tail -n 1 | tr -d '\r')
+  if [[ -n "$BACKUP_TARGET" && ( -d "$BACKUP_TARGET" || -s "$BACKUP_TARGET" ) ]]; then
+    record_pass "M08-01 | Live pg_dump backup berhasil ($(basename "$BACKUP_TARGET"))"
 
     T_START=$(date +%s)
     docker exec journalfit-postgres psql -v ON_ERROR_STOP=1 -U "$DB_USER" -d postgres -c "DROP DATABASE IF EXISTS journalfit_restore_drill;" >/dev/null
     docker exec journalfit-postgres psql -v ON_ERROR_STOP=1 -U "$DB_USER" -d postgres -c "CREATE DATABASE journalfit_restore_drill;" >/dev/null
-    if DB_NAME=journalfit_restore_drill bash "$ROOT_DIR/automation/scripts/db-backup-restore.sh" restore "$BACKUP_FILE"; then
+
+    RESTORE_OK=false
+    if [[ -f "$BACKUP_TARGET/${DB_NAME}.dump" ]]; then
+      if docker exec -i journalfit-postgres pg_restore -U "$DB_USER" -d journalfit_restore_drill --clean --if-exists --no-owner --no-privileges < "$BACKUP_TARGET/${DB_NAME}.dump"; then
+        RESTORE_OK=true
+      fi
+    elif DB_NAME=journalfit_restore_drill bash "$ROOT_DIR/automation/scripts/db-backup-restore.sh" restore "$BACKUP_TARGET"; then
+      RESTORE_OK=true
+    fi
+
+    if [[ "$RESTORE_OK" == "true" ]]; then
       T_END=$(date +%s)
       ROWS=$(docker exec journalfit-postgres psql -U "$DB_USER" -d journalfit_restore_drill -tAc "SELECT COUNT(*) FROM manuscripts;" | tr -d ' \r\n')
       echo "  Verified restored rows (manuscripts): $ROWS | elapsed: $((T_END - T_START))s"
@@ -23,9 +37,13 @@ if docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^journalfit-postgres$'
       record_fail "M08-02 | Live isolated DB restore gagal"
     fi
     docker exec journalfit-postgres psql -U "$DB_USER" -d postgres -c "DROP DATABASE IF EXISTS journalfit_restore_drill;" >/dev/null 2>&1 || true
-    rm -f "$BACKUP_FILE" || true
+    if [[ "$KEEP_BACKUP" == "true" ]]; then
+      echo "  [KEEP] Artefak backup dipertahankan di: $BACKUP_TARGET"
+    else
+      rm -rf "$BACKUP_TARGET" || true
+    fi
   else
-    record_fail "M08-01 | Live backup gagal atau file kosong"
+    record_fail "M08-01 | Live backup gagal atau output tidak ditemukan"
   fi
 else
   record_skip "M08-01..02 | Container journalfit-postgres belum berjalan"
