@@ -81,8 +81,8 @@ UPLOADED_MS_ID=""
 
 cleanup_handler() {
   rm -rf "$TMP_DIR" || true
-  if [[ "$KEEP_BACKUP" == "false" && -n "$CREATED_BACKUP_FILE" && -f "$CREATED_BACKUP_FILE" ]]; then
-    rm -f "$CREATED_BACKUP_FILE" || true
+  if [[ "$KEEP_BACKUP" == "false" && -n "$CREATED_BACKUP_FILE" && -e "$CREATED_BACKUP_FILE" ]]; then
+    rm -rf "$CREATED_BACKUP_FILE" || true
   fi
   if [[ "$CLEANUP" == "true" ]]; then
     echo ""
@@ -478,11 +478,20 @@ if [[ "$SYNC_K8S" == "true" ]]; then
         --dry-run=client -o yaml | kubectl apply -f - >/dev/null 2>&1 || true
     fi
 
-    run_step "K8s: server dry-run manifest Kustomize" kubectl apply --dry-run=server -k "$ROOT_DIR/deployment"
+    # Job Kubernetes memiliki spec.template immutable; jeda Argo CD selfHeal sesaat agar Job tidak dibuat ulang di tengah delete -> apply.
+    ARGOCD_HAD_APP=false
+    if kubectl -n argocd get application journalfit-backend >/dev/null 2>&1; then
+      ARGOCD_HAD_APP=true
+      kubectl -n argocd patch application journalfit-backend --type merge -p '{"spec":{"syncPolicy":{"automated":{"selfHeal":false}}}}' >/dev/null 2>&1 || true
+    fi
+    kubectl -n default delete job journalfit-db-setup --ignore-not-found >/dev/null 2>&1 || true
     if kubectl apply -k "$ROOT_DIR/deployment" >/dev/null 2>&1; then
       record_pass "K8s: kubectl apply -k deployment/ berhasil"
     else
       record_fail "K8s: kubectl apply -k deployment/ gagal"
+    fi
+    if [[ "$ARGOCD_HAD_APP" == "true" ]]; then
+      kubectl -n argocd patch application journalfit-backend --type merge -p '{"spec":{"syncPolicy":{"automated":{"selfHeal":true}}}}' >/dev/null 2>&1 || true
     fi
 
     # Restart rollout agar image terbaru (termasuk /metrics) ditarik saat tag sama
@@ -528,7 +537,11 @@ if [[ "$SYNC_K8S" == "true" ]]; then
     if [[ "$K8S_READY_OK" == "true" ]]; then
       record_pass "K8s Ingress /health/ready HTTP 200"
       K8S_METRICS_CODE=$(curl -s -o /dev/null -w "%{http_code}" -H "Host: journalfit.localhost" "$K8S_INGRESS_URL/metrics" || echo "000")
-      [[ "$K8S_METRICS_CODE" == "200" ]] && record_pass "K8s Ingress /metrics HTTP 200" || record_fail "K8s Ingress /metrics HTTP $K8S_METRICS_CODE"
+      if grep -q 'METRICS_PUBLIC: *"false"' "$ROOT_DIR/deployment/configmap.yaml"; then
+        [[ "$K8S_METRICS_CODE" == "404" ]] && record_pass "K8s Ingress /metrics terlindungi (METRICS_PUBLIC=false -> HTTP 404)" || record_fail "K8s Ingress /metrics HTTP $K8S_METRICS_CODE (diharapkan 404)"
+      else
+        [[ "$K8S_METRICS_CODE" == "200" ]] && record_pass "K8s Ingress /metrics HTTP 200" || record_fail "K8s Ingress /metrics HTTP $K8S_METRICS_CODE"
+      fi
 
       K8S_KC_CODE=$(curl -s -o /dev/null -w "%{http_code}" -H "Host: keycloak.localhost" "$K8S_INGRESS_URL/realms/journalfit" || echo "000")
       [[ "$K8S_KC_CODE" == "200" ]] && record_pass "K8s Ingress Keycloak /realms/journalfit HTTP 200" || record_skip "K8s Ingress Keycloak belum ready (HTTP $K8S_KC_CODE; cold start bisa ~72 detik)"
@@ -721,9 +734,9 @@ echo ""
 echo "=== [M7] Reliability & Disaster Recovery (Backup & Restore) ==="
 
 BACKUP_OUT=$(bash "$ROOT_DIR/automation/scripts/db-backup-restore.sh" backup)
-CREATED_BACKUP_FILE=$(printf '%s\n' "$BACKUP_OUT" | sed -n 's/^\[SUCCESS\] Backup berhasil disimpan di: //p' | tail -n 1)
+CREATED_BACKUP_FILE=$(printf '%s\n' "$BACKUP_OUT" | sed -n -E 's/^\[SUCCESS\] Backup (berhasil disimpan|tersimpan) di: //p' | tail -n 1)
 
-if [[ -n "$CREATED_BACKUP_FILE" && -s "$CREATED_BACKUP_FILE" ]]; then
+if [[ -n "$CREATED_BACKUP_FILE" && ( -s "$CREATED_BACKUP_FILE" || -s "$CREATED_BACKUP_FILE/journalfit.dump" ) ]]; then
   record_pass "Backup database berhasil dibuat ($(basename "$CREATED_BACKUP_FILE"))"
 
   RESTORE_OK=false

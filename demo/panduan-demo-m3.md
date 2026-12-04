@@ -59,6 +59,36 @@ pada CSV dan timeline HPA. Untuk pemulihan DNS terbaru gunakan
 evidence/platform/readiness-dns-recovery-20261110.txt; stage-e-final-state.txt
 merekam kondisi sebelum masalah DNS setelah restart ditemukan.
 
+## Opsi Automation (Script `.sh` di Git Bash)
+
+Jika ingin verifikasi, sinkronisasi cluster, atau build/push image secara otomatis tanpa mengetik perintah satu per satu, jalankan dari root repo melalui **Git Bash**:
+
+```bash
+# 1. Cek prasyarat tools & port
+bash automation/scripts/doctor.sh
+
+# 2. Pastikan cluster k3d-capstone, label storage, dan alias host.k3d.internal siap
+bash automation/scripts/create-cluster.sh
+bash automation/scripts/fix-k3d-host-alias.sh
+
+# 3. Build & push image immutable (SHA-7) ke registry lokal :5001, lalu sync tag di Kustomize
+mkdir -p /tmp/regcfg && printf '{}\n' > /tmp/regcfg/config.json
+DOCKER_CONFIG=/tmp/regcfg bash automation/scripts/build-and-tag.sh --push
+rm -rf /tmp/regcfg
+bash automation/scripts/prepare-image-update.sh "$(git rev-parse --short=7 HEAD)"
+
+# 4. Siapkan DB & Secret Keycloak lalu apply manifest K8s
+bash automation/scripts/setup-keycloak.sh
+kubectl --context k3d-capstone apply -k deployment/
+
+# 5. Verifikasi platform & Kubernetes M3 (tambahkan --with-load-test untuk uji HPA 10.000 req)
+bash automation/scripts/tests/test-milestone-04-platform-k8s.sh
+bash automation/scripts/tests/test-milestone-04-platform-k8s.sh --with-load-test
+
+# Atau jalankan sinkronisasi + verifikasi full end-to-end sekaligus (otomatis build, push, secret, k3d, Argo CD, Trivy):
+bash automation/scripts/e2e-milestone-test.sh --update-k8s-tag --with-trivy
+```
+
 ## Paket 04-platform-kubernetes
 
 Jika dosen hanya menerima 04_evidence.jpg, pilih panel workload, health dan
