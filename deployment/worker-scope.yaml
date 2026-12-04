@@ -42,6 +42,16 @@ spec:
                   name: journalfit-ai-secret
                   key: GROQ_API_KEY
                   optional: true
+            - name: S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: garage-s3-credentials
+                  key: GARAGE_DEFAULT_ACCESS_KEY
+            - name: S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: garage-s3-credentials
+                  key: GARAGE_DEFAULT_SECRET_KEY
             - name: WORKER_TYPE
               value: scope
           ports:
