@@ -458,6 +458,26 @@ if [[ "$SYNC_K8S" == "true" ]]; then
       record_fail "Keycloak: gagal menyiapkan database/Secret runtime"
     fi
 
+    # Pastikan Secret runtime PR #20 (Garage S3 & AI Scope Worker) tersedia di namespace default
+    if ! kubectl -n default get secret garage-rpc-secret >/dev/null 2>&1; then
+      GARAGE_RPC_HEX="${GARAGE_RPC_SECRET:-$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")}"
+      kubectl -n default create secret generic garage-rpc-secret \
+        --from-literal=garage_rpc_secret="$GARAGE_RPC_HEX" \
+        --dry-run=client -o yaml | kubectl apply -f - >/dev/null 2>&1 || true
+    fi
+    if ! kubectl -n default get secret garage-s3-credentials >/dev/null 2>&1; then
+      kubectl -n default create secret generic garage-s3-credentials \
+        --from-literal=GARAGE_DEFAULT_ACCESS_KEY="${GARAGE_DEFAULT_ACCESS_KEY:-GKdemo00000000000000000001}" \
+        --from-literal=GARAGE_DEFAULT_SECRET_KEY="${GARAGE_DEFAULT_SECRET_KEY:-demo-secret-key-local-lab-only-0123456789abcdef}" \
+        --from-literal=GARAGE_DEFAULT_BUCKET="${S3_BUCKET:-journalfit-manuscripts}" \
+        --dry-run=client -o yaml | kubectl apply -f - >/dev/null 2>&1 || true
+    fi
+    if ! kubectl -n default get secret journalfit-ai-secret >/dev/null 2>&1; then
+      kubectl -n default create secret generic journalfit-ai-secret \
+        --from-literal=GROQ_API_KEY="${GROQ_API_KEY:-}" \
+        --dry-run=client -o yaml | kubectl apply -f - >/dev/null 2>&1 || true
+    fi
+
     run_step "K8s: server dry-run manifest Kustomize" kubectl apply --dry-run=server -k "$ROOT_DIR/deployment"
     if kubectl apply -k "$ROOT_DIR/deployment" >/dev/null 2>&1; then
       record_pass "K8s: kubectl apply -k deployment/ berhasil"

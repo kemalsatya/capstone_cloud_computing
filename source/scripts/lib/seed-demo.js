@@ -68,6 +68,24 @@ async function seedTenant(db, tenant, force) {
     );
 
     for (const user of DEMO_USERS.filter((item) => item.tenantId === tenant.id)) {
+        if (user.keycloakSub) {
+            const existingBySub = await db.query(
+                `SELECT id FROM users WHERE keycloak_sub = $1`,
+                [user.keycloakSub]
+            );
+            if (existingBySub?.rows?.[0] && existingBySub.rows[0].id !== user.id) {
+                await db.query(
+                    `UPDATE users
+                        SET tenant_id = $2,
+                            name = $3,
+                            email = $4,
+                            role = $5
+                      WHERE id = $1`,
+                    [existingBySub.rows[0].id, user.tenantId, user.name, user.email, user.role]
+                );
+                continue;
+            }
+        }
         await db.query(
             `INSERT INTO users (id, tenant_id, name, email, role, keycloak_sub)
              VALUES ($1, $2, $3, $4, $5, $6)
