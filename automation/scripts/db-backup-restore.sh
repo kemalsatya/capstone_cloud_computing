@@ -85,6 +85,10 @@ backup_garage() {
 
   BACKUP_DIR="$output_dir/garage" \
   S3_ENDPOINT="$GARAGE_ENDPOINT_HOST" \
+  S3_BUCKET="${S3_BUCKET:-journalfit-manuscripts}" \
+  S3_REGION="${S3_REGION:-garage}" \
+  S3_ACCESS_KEY="${S3_ACCESS_KEY:-journalfit}" \
+  S3_SECRET_KEY="${S3_SECRET_KEY:-journalfit-secret}" \
     node "$ROOT_DIR/source/scripts/garage-backup.js"
 }
 
@@ -97,6 +101,10 @@ restore_garage() {
 
   BACKUP_DIR="$backup_dir/garage" \
   S3_ENDPOINT="$GARAGE_ENDPOINT_HOST" \
+  S3_BUCKET="${S3_BUCKET:-journalfit-manuscripts}" \
+  S3_REGION="${S3_REGION:-garage}" \
+  S3_ACCESS_KEY="${S3_ACCESS_KEY:-journalfit}" \
+  S3_SECRET_KEY="${S3_SECRET_KEY:-journalfit-secret}" \
     node "$ROOT_DIR/source/scripts/garage-restore.js"
 }
 
@@ -170,7 +178,11 @@ elif [ "$MODE" = "restore" ]; then
   fi
 
   if [ -d "$IN_PATH" ]; then
-    restore_database "$DB_NAME" "$IN_PATH/${DB_NAME}.dump"
+    APP_DUMP_FILE="$IN_PATH/${DB_NAME}.dump"
+    if [ ! -f "$APP_DUMP_FILE" ] && [ -f "$IN_PATH/journalfit.dump" ]; then
+      APP_DUMP_FILE="$IN_PATH/journalfit.dump"
+    fi
+    restore_database "$DB_NAME" "$APP_DUMP_FILE"
     restore_database "$KEYCLOAK_DB_NAME" "$IN_PATH/${KEYCLOAK_DB_NAME}.dump"
     restore_garage "$IN_PATH"
 

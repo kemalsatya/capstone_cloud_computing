@@ -3,6 +3,8 @@ kind: Job
 metadata:
   name: journalfit-db-setup
   namespace: default
+  annotations:
+    argocd.argoproj.io/sync-options: Force=true,Replace=true
   labels:
     app: journalfit-db-setup
 spec:
