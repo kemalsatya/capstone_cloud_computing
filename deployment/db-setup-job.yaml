@@ -4,7 +4,9 @@ metadata:
   name: journalfit-db-setup
   namespace: default
   annotations:
-    argocd.argoproj.io/sync-options: Force=true,Replace=true
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+    argocd.argoproj.io/sync-wave: "1"
   labels:
     app: journalfit-db-setup
 spec:
@@ -25,7 +27,8 @@ spec:
         - name: migrate
           image: registry:5000/journalfit-backend:2dc3593
           imagePullPolicy: Always
-          command: ["node", "scripts/run-migrations.js"]
+          # Existing lab has schema migrations 001-003. Apply only the new release.
+          command: ["node", "scripts/run-migrations.js", "--only", "004_ai_usage_attempts.sql"]
           envFrom:
             - configMapRef:
                 name: journalfit-backend-config
@@ -48,10 +51,10 @@ spec:
               cpu: 200m
               memory: 192Mi
       containers:
-        - name: seed
+        - name: verify
           image: registry:5000/journalfit-backend:2dc3593
           imagePullPolicy: Always
-          command: ["node", "scripts/seed-demo-data.js"]
+          command: ["node", "scripts/verify-ai-schema.js"]
           envFrom:
             - configMapRef:
                 name: journalfit-backend-config

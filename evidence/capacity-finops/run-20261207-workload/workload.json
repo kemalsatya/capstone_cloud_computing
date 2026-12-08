@@ -1,0 +1,13 @@
+{
+  "started_at": "2026-12-07T15:10:04.806Z",
+  "condition": "Bounded synthetic DOCX workload: 30 submissions, 3s spacing, mock scope; includes preflight and drain. Not a stress/peak test.",
+  "count": 30,
+  "spacing_ms": 3000,
+  "endpoint": "http://127.0.0.1:8088/api/manuscripts",
+  "dataset": "synthetic OOXML fixture; 120-word abstract; no real manuscript",
+  "usage_classification": "MOCK, not provider billing",
+  "submissions": [],
+  "error": "Demo authentication HTTP 404",
+  "collector_exit_code": 0,
+  "finished_at": "2026-12-07T15:11:54.588Z"
+}

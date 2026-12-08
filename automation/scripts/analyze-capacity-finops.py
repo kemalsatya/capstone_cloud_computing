@@ -55,7 +55,9 @@ def workload(namespace, name):
     if namespace != "default":
         return namespace
     for prefix, label in (("journalfit-backend-", "backend"),
-                          ("journalfit-worker-format-", "worker-format"), ("keycloak-", "keycloak")):
+                          ("journalfit-worker-format-", "worker-format"),
+                          ("journalfit-worker-scope-", "worker-scope"),
+                          ("garage-", "garage"), ("keycloak-", "keycloak")):
         if name.startswith(prefix):
             return label
     return "default-other"
@@ -69,8 +71,9 @@ def derive(capture, assumptions, directory):
         raise ValueError("Sample count is incomplete.")
     inventory = capture["inventory"]
     nodes = {n["name"]: n for n in inventory["nodes"]}
-    deployments = {d["name"]: d for d in inventory["deployments"]}
-    for name in ("journalfit-backend", "journalfit-worker-format", "keycloak"):
+    deployments = {d["name"]: d for d in inventory["deployments"] + inventory.get("statefulsets", [])}
+    fixed_names = [name for name in ("journalfit-worker-format", "journalfit-worker-scope", "keycloak", "garage") if name in deployments]
+    for name in ["journalfit-backend"] + fixed_names:
         d = deployments[name]
         if d["ready_replicas"] != d["replicas"]:
             raise ValueError(f"Deployment not Ready: {name}")
@@ -154,19 +157,22 @@ def derive(capture, assumptions, directory):
         scenario = {"backend_replicas": replicas}
         for kind in ("requests", "limits"):
             parts = [resource(c, kind) for c in backend["containers"] for _ in range(replicas)]
-            for name in ("journalfit-worker-format", "keycloak"):
+            for name in fixed_names:
                 d = deployments[name]
                 parts.extend(resource(c, kind) for c in d["containers"] for _ in range(d["replicas"]))
             scenario[kind] = totals(parts)
         scenarios[label] = scenario
     node_surge = {name: {key: row["requests"][key] for key in row["requests"]} for name, row in reservations.items()}
     selectors = backend["node_selector"]
-    storage_nodes = [n["name"] for n in inventory["nodes"] if n["storage_label"] == selectors.get("journalfit-storage")]
-    if len(storage_nodes) != 1:
-        raise ValueError("Expected exactly one backend storage node.")
+    selected_label = selectors.get("journalfit-storage")
+    storage_nodes = [n["name"] for n in inventory["nodes"] if selected_label and n["storage_label"] == selected_label]
     extra = hpa["maxReplicas"] + surge - backend["replicas"]
-    for key in ("cpu_m", "ram_mib"):
-        node_surge[storage_nodes[0]][key] += sum(resource(c, "requests")[key] for c in backend["containers"]) * extra
+    # Pinned workloads have a deterministic node. Unpinned workloads use a conservative
+    # per-node worst case: all extra API replicas land on each candidate node in turn.
+    candidates = storage_nodes if len(storage_nodes) == 1 else list(nodes)
+    for node_name in candidates:
+        for key in ("cpu_m", "ram_mib"):
+            node_surge[node_name][key] += sum(resource(c, "requests")[key] for c in backend["containers"]) * max(0, extra)
     compute = sum(row["count"] * row["usd_each_month"] for row in assumptions["compute"])
     backup = compute * assumptions["daily_vm_backup_fraction"]
     monthly = round(compute + backup + assumptions["regional_load_balancer_usd_month"] + assumptions["object_storage_usd_month"], 6)
@@ -206,6 +212,12 @@ def derive(capture, assumptions, directory):
                "docker_container_memory_sum_mib": spread(docker_memory),
                "docker_cpu_normalized_percent": spread([value / docker_cpus for value in docker_cpu])},
         "hpa_cpu_request_percent": spread(hpa_actual), "node_reservations": reservations,
+        "configured_workloads": {name: {"replicas": d["replicas"],
+            "requests_per_pod": totals([resource(c, "requests") for c in d["containers"]]),
+            "limits_per_pod": totals([resource(c, "limits") for c in d["containers"]])}
+            for name, d in deployments.items()},
+        "scenario_scope": ["journalfit-backend"] + fixed_names,
+        "surge_placement_assumption": "Pinned node" if len(storage_nodes) == 1 else "Per-node worst case; rows are alternatives, not simultaneous extra replicas",
         "application_configured_scenarios": scenarios, "node_requests_at_hpa_max_surge": node_surge,
         "finops": {"classification": "ASSUMED volumes/deployment; reference prices, not a bill",
                    "compute_usd_month": compute, "daily_vm_backup_usd_month": round(backup, 6),
@@ -218,10 +230,14 @@ def derive(capture, assumptions, directory):
 def tables(analysis):
     a = analysis
     lines = ["# Modul 09 — tabel kalkulasi turunan", "", "Dihasilkan dari capture.json dan finops-assumptions.json; bukan pengukuran tambahan.", "",
-             "## Pemakaian terukur (rentang lima sampel)", "", "| Kelompok | CPU min–max (m) | RAM min–max (MiB) |", "|---|---:|---:|"]
+             f"## Pemakaian terukur ({a['source']['sample_count']} sampel)", "", "| Kelompok | CPU min–max (m) | RAM min–max (MiB) |", "|---|---:|---:|"]
     for name, row in a["measured_workloads"].items():
         lines.append(f"| {name} | {row['cpu_m']['min']:g}–{row['cpu_m']['max']:g} | {row['ram_mib']['min']:g}–{row['ram_mib']['max']:g} |")
-    lines += ["", "## Skenario aplikasi (configured; backend + worker + Keycloak)", "",
+    lines += ["", "## Resource worksheet (CONFIGURED)", "", "| Workload | Replicas | CPU request/limit per pod (m) | RAM request/limit per pod (MiB) |", "|---|---:|---:|---:|"]
+    for name, row in a['configured_workloads'].items():
+        lines.append(f"| {name} | {row['replicas']} | {row['requests_per_pod']['cpu_m']:g} / {row['limits_per_pod']['cpu_m']:g} | {row['requests_per_pod']['ram_mib']:g} / {row['limits_per_pod']['ram_mib']:g} |")
+    lines += ["", "## Skenario aplikasi (CONFIGURED)", "", "Scope: " + ", ".join(a['scenario_scope']), "",
+              "Hanya backend rollout; surge worker perlu budget terpisah. DB, monitoring dan control plane tidak masuk limit aplikasi; tetap masuk pengukuran host.", "",
               "| Skenario | Backend | CPU request/limit (m) | RAM request/limit (MiB) |", "|---|---:|---:|---:|"]
     for name, row in a["application_configured_scenarios"].items():
         lines.append(f"| {name} | {row['backend_replicas']} | {row['requests']['cpu_m']:g} / {row['limits']['cpu_m']:g} | {row['requests']['ram_mib']:g} / {row['limits']['ram_mib']:g} |")

@@ -36,5 +36,7 @@ garage-backup/
 
 # Node
 node_modules/
+__pycache__/
+*.pyc
 
 .commandcode

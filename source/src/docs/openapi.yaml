@@ -1322,7 +1322,17 @@ components:
             total_tokens:
               type: integer
             est_cost_usd:
+              description: Estimated USD from known attempts plus legacy results; not an invoice. Mock usage has zero provider cost.
               type: number
+            unknown_usage_attempts:
+              type: integer
+              description: Attempts without confirmed usage; excluded from known-cost sum, not assumed free.
+            mock_tokens:
+              type: integer
+              description: Synthetic token estimates included in total_tokens; not provider usage.
+            quota_enforcement:
+              type: string
+              enum: [soft_token_threshold]
             quota:
               type: integer
             usage_percentage:

@@ -1,0 +1,57 @@
+{
+  "classification": "ASSUMED pilot layout and monthly volume; official published reference prices retrieved 2026-12-07; not an invoice",
+  "currency": "USD",
+  "retrieved_on": "2026-12-07",
+  "region_assumption": "DigitalOcean Basic Regular public IaaS reference; confirm region, availability, tax and contract before purchase",
+  "sources": {
+    "droplets": "https://www.digitalocean.com/pricing/droplets",
+    "daily_backups": "https://www.digitalocean.com/pricing/backups",
+    "load_balancer": "https://www.digitalocean.com/pricing/load-balancers",
+    "object_storage": "https://www.digitalocean.com/pricing/spaces-object-storage",
+    "llm": "https://console.groq.com/docs/models"
+  },
+  "published_price_extracts": {
+    "vm": "Basic Regular 4 GiB / 2 vCPU / 80 GiB SSD / 4000 GiB transfer: USD 24/month",
+    "daily_vm_backup": "Percentage-based daily backups: 30% of Droplet cost; 7-day retention",
+    "load_balancer": "Regional pricing starts at USD 12/month",
+    "object_storage": "USD 5/month: 250 GiB and 1 TiB outbound; extra storage USD 0.02/GiB, outbound USD 0.01/GiB",
+    "llm": "GPT OSS 20B openai/gpt-oss-20b: USD 0.17 input and USD 0.36 output per 1M tokens. November's 0.075/0.30 is historical and not reused."
+  },
+  "compute": [
+    {"role": "k3s control plane + Argo CD", "count": 1, "vcpu_each": 2, "ram_gib_each": 4, "ssd_gib_each": 80, "usd_each_month": 24},
+    {"role": "workers: backend + format/scope + Keycloak + monitoring", "count": 2, "vcpu_each": 2, "ram_gib_each": 4, "ssd_gib_each": 80, "usd_each_month": 24},
+    {"role": "self-managed private PostgreSQL VM", "count": 1, "vcpu_each": 2, "ram_gib_each": 4, "ssd_gib_each": 80, "usd_each_month": 24}
+  ],
+  "daily_vm_backup_fraction": 0.30,
+  "regional_load_balancer_usd_month": 12,
+  "object_storage_usd_month": 5,
+  "object_storage_included_gib": 250,
+  "object_storage_transfer_included_gib": 1024,
+  "completed_checks_per_month": [10000, 50000, 100000],
+  "average_upload_mib": 1,
+  "upload_retention_days": 30,
+  "month_days": 30,
+  "logical_backup_budget_gib": 10,
+  "llm": {
+    "status": "Projection only; live workload used mock, not paid Groq",
+    "provider": "Groq",
+    "model": "openai/gpt-oss-20b",
+    "input_usd_per_million": 0.17,
+    "output_usd_per_million": 0.36,
+    "abstract_input_tokens": 600,
+    "abstract_output_tokens": 300,
+    "full_text_input_tokens": 8000,
+    "full_text_output_tokens": 1000,
+    "billable_call_fraction": 1,
+    "cache_hit_fraction": 0,
+    "retry_fraction": 0,
+    "token_note": "Assumed prompt+completion tokens, not mock counters. Real input includes instructions, aim/scope and chat formatting. Output includes reasoning tokens. Production request limit defaults to 512, not the assumed average 300."
+  },
+  "exclusions": [
+    "Tax, FX, domain, labor/support, local electricity/depreciation and usage above included quotas",
+    "Managed DB premium, standby DB, HA control plane and Keycloak HA",
+    "CloudStack physical/system infrastructure cost allocation",
+    "Local Garage is replaced by the modeled managed S3 bucket, not charged a second storage fee",
+    "Migration cost, CloudStack operator tariff and provider token quality/latency validation"
+  ]
+}

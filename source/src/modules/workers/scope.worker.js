@@ -1,4 +1,5 @@
 import { calculateCost, checkScope } from '../ai/index.js';
+import { aiUsageRepository } from '../ai/usage.repository.js';
 import { manuscriptRepository } from '../manuscripts/repositories/manuscript.repository.js';
 import { SCOPE_QUEUE } from '../queue/names.js';
 import {
@@ -31,6 +32,7 @@ export function registerScopeWorker(boss) {
             return;
         }
 
+        let usageAttemptId;
         try {
             const attempt = await manuscriptRepository.markScopeRunning(manuscriptId);
             if (attempt === null) {
@@ -64,13 +66,20 @@ export function registerScopeWorker(boss) {
                 }
             }
 
+            usageAttemptId = await aiUsageRepository.start(manuscriptId, tenant);
             const output = await checkScope({
                 aimScope: context.aim_scope || '',
                 abstract: abstractText,
                 keywords: context.keywords || [],
+            }, async (usage) => {
+                await aiUsageRepository.recordUsage(usageAttemptId, usage);
+                if (usage.usage_known) {
+                    recordAiUsage(tenant, usage.tokens_in, usage.tokens_out,
+                        usage.ai_provider === 'mock' ? 0 : calculateCost(usage.tokens_in, usage.tokens_out));
+                }
             });
 
-            const estCostUsd = calculateCost(output.tokens_in, output.tokens_out);
+            const estCostUsd = output.ai_provider === 'mock' ? 0 : calculateCost(output.tokens_in, output.tokens_out);
 
             await manuscriptRepository.completeScope(manuscriptId, {
                 tenantId: tenant,
@@ -79,14 +88,17 @@ export function registerScopeWorker(boss) {
                 tokensOut: output.tokens_out,
                 estCostUsd,
             });
+            await aiUsageRepository.finish(usageAttemptId, 'completed');
 
-            recordAiUsage(tenant, output.tokens_in, output.tokens_out, estCostUsd);
             recordCheckDuration(
                 'scope',
                 Date.now() - new Date(context.created_at).getTime()
             );
             recordJobResult(SCOPE_QUEUE, 'completed');
         } catch (err) {
+            if (usageAttemptId) {
+                await aiUsageRepository.finish(usageAttemptId, 'failed', err.code || 'AI_ERROR');
+            }
             const retryCount = Number(job.retryCount || 0);
             const retryLimit = Number(job.retryLimit ?? 3);
             const finalAttempt = retryCount >= retryLimit;

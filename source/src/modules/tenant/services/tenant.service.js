@@ -206,6 +206,9 @@ export const tenantService = {
             tokens_out: usage.tokens_out,
             total_tokens: totalTokens,
             est_cost_usd: usage.est_cost_usd,
+            unknown_usage_attempts: usage.unknown_usage_attempts || 0,
+            mock_tokens: usage.mock_tokens || 0,
+            quota_enforcement: 'soft_token_threshold',
             quota,
             usage_percentage: quota > 0
                 ? Number(((totalTokens / quota) * 100).toFixed(2))

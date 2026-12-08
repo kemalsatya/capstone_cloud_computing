@@ -1,0 +1,6 @@
+Recorded sample 1/5 at 2026-12-07T15:12:48+00:00
+Recorded sample 2/5 at 2026-12-07T15:13:12+00:00
+Recorded sample 3/5 at 2026-12-07T15:13:36+00:00
+Recorded sample 4/5 at 2026-12-07T15:14:00+00:00
+Recorded sample 5/5 at 2026-12-07T15:14:24+00:00
+Evidence: C:\!Semester 5\Cloud Computing\Project\journalfit-main\evidence\capacity-finops\run-20261207-workload-v2

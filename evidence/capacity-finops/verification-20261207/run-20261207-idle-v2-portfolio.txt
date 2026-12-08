@@ -1,0 +1,3 @@
+PASS: complete capture, source/assumption hashes, arithmetic, tables, nine evidence fields, local links, JPEG and credential-output checks
+
+[stderr]

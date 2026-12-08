@@ -1,5 +1,7 @@
 # 09 — Capacity Planning, FinOps & Roadmap
 
+> **Revisi M08 terbaru — 7 Desember 2026:** gunakan [M08-refresh-20261207.md](M08-refresh-20261207.md), [capture idle](run-20261207-idle-v2/README.md), dan [uji workload](run-20261207-workload-v2/README.md). Worksheet sudah mencakup worker scope dan Garage; tarif provider diperbarui. **Seluruh isi November di bawah adalah evidence historis**, bukan status implementasi saat ini. Metering per-attempt baru diuji di source/database sementara dan belum dirilis ke cluster. Runtime masih mock dan rollout GitOps sedang degraded; lihat batas bukti pada revisi terbaru.
+
 **Owner:** RafaelKyKy · **Tim:** 7 / JournalFit · **Rubrik:** Capacity & FinOps 5%
 
 **Checkpoint tim:** Progress Milestone 2 · **Pemetaan guideline:** M8, §7, §9, §13, §14, §15.1

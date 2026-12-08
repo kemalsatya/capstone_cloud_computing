@@ -14,4 +14,4 @@ resources:
   - garage
 images:
   - name: registry:5000/journalfit-backend
-    newTag: 9717c05
+    newTag: ceaab85

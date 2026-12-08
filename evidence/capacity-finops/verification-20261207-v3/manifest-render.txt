@@ -1,0 +1,3 @@
+PASS: rendered 17 Kubernetes resources; scope worker resource budget present
+
+[stderr]

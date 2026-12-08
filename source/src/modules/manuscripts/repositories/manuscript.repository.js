@@ -421,10 +421,9 @@ export const manuscriptRepository = {
             `SELECT
                 COALESCE(SUM(tokens_in), 0) AS tokens_in,
                 COALESCE(SUM(tokens_out), 0) AS tokens_out
-             FROM check_results
+             FROM ai_usage_accounting
              WHERE tenant_id = $1
-               AND check_type = 'scope'
-               AND finished_at >= date_trunc('month', now())`,
+                AND accounted_at >= date_trunc('month', now())`,
             [tenantId]
         );
 

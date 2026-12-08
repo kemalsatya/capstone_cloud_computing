@@ -1,0 +1,3045 @@
+JOURNALFIT / MODUL 09 / LIVE CAPACITY EVIDENCE
+{
+  "started_at": "2026-12-07T15:05:51+00:00",
+  "owner": "RafaelKyKy",
+  "context": "k3d-capstone",
+  "load_condition": "Idle; probes, polling and monitoring; no load generator.",
+  "sample_count": 5,
+  "pause_between_samples_seconds": 20.0,
+  "method_note": "kubectl top rounds CPU/memory. Samples are sequential, not simultaneous. /proc is the shared Docker Linux VM, not Windows host memory.",
+  "file_sha256": {
+    "deployment/deployment.yaml": "ebc9eef60ec39cc70915d3ed3ca171600bde8d23c919ca6a1b171a006dee7188",
+    "deployment/worker-format.yaml": "cbf72c217b3b87c9459634246c6146416255457b020702ccc0afe74d41bf0283",
+    "deployment/worker-scope.yaml": "38d4233b3b857951baa638a89baf95936514c769f35fe245c0166c4ea9c7167c",
+    "deployment/garage/statefulset.yaml": "9f042e4a4ca7deff9edd2fc72e4395da7584317807188fd562828d17421355ff",
+    "deployment/configmap.yaml": "614db31dbf4160178fe0835c172c7463fe37bc255be36d8df8b5d57658b759b7",
+    "deployment/keycloak/deployment.yaml": "ff7db9a225538395c3bbd1d223510aaa6aa2076e3a5ee88927d035763f8c1bcb",
+    "deployment/hpa.yaml": "6d82720b8c526e41ff0ffe69c12c5a3645ccd72493d0531d0758920cac57e116",
+    "deployment/pvc.yaml": "0fc406fdfadb532ad273caca25623d9dc1e0f2a896c5e3e19a77c0a7337eaca2",
+    "deployment/kustomization.yaml": "c00f2d1dc2734678c9a309dfb3ac1b37f1d2acfbcf5d6660e0b9cf3b2ab95bdf",
+    "source/Dockerfile": "c090426a3a7a478145570d6c261b16eceeb39d15226b5db986d6bad231531540",
+    "docker-compose.yml": "ed1105adf8fc4e428657b682f46792c671c6c8e3243100bdfbb18a51d5a143c4",
+    "evidence/observability/prometheus.yml": "4ff5ae674161e703f635fb6aa638e1c4b33c3fb7086df70f1a8387badc3b0653",
+    "automation/scripts/capture-capacity-finops.py": "2edccbc2323bc1373d731501c4008743d0d217c29679409a28994b82ae082940",
+    "automation/scripts/analyze-capacity-finops.py": "972a99ea374c1fa855c656151d080257ba0510f4dc65845891e605a9f060e42d"
+  }
+}
+
+=== git_commit | 2026-12-07T15:05:51+00:00 ===
+$ git rev-parse HEAD
+ceaab8567bfcedc7793ac603c20e61191930bb9f
+
+[exit_code=0]
+
+=== git_branch | 2026-12-07T15:05:51+00:00 ===
+$ git branch --show-current
+feat/m08-capacity-finops-refresh
+
+[exit_code=0]
+
+=== git_status | 2026-12-07T15:05:51+00:00 ===
+$ git --no-optional-locks status --short
+ M automation/scripts/analyze-capacity-finops.py
+ M automation/scripts/capture-capacity-finops.py
+ M automation/scripts/render-capacity-finops.py
+ M deployment/configmap.yaml
+ M deployment/kustomization.yaml
+ M source/.env.example
+ M source/scripts/run-migrations.js
+ M source/src/config/env.js
+ M source/src/modules/ai/groq.js
+ M source/src/modules/ai/index.js
+ M source/src/modules/manuscripts/repositories/manuscript.repository.js
+ M source/src/modules/tenant/repositories/tenant.repository.js
+ M source/src/modules/tenant/services/tenant.service.js
+ M source/src/modules/workers/scope.worker.js
+ M source/tests/ai.test.js
+ M source/tests/scope-worker.test.js
+?? automation/scripts/__pycache__/
+?? automation/scripts/tests/__pycache__/
+?? automation/scripts/tests/test_capacity_finops.py
+?? docs/superpowers/
+?? evidence/capacity-finops/run-20261207-idle-v2/
+?? evidence/capacity-finops/run-20261207-idle/
+?? source/migrations/004_ai_usage_attempts.sql
+?? source/src/modules/ai/usage.repository.js
+?? source/tests/finops-ledger.integration.test.js
+
+[exit_code=0]
+
+=== kubernetes_version | 2026-12-07T15:05:51+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s version -o json
+{
+  "clientVersion": {
+    "major": "1",
+    "minor": "36",
+    "gitVersion": "v1.36.1",
+    "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
+    "gitTreeState": "clean",
+    "buildDate": "2026-05-12T09:54:35Z",
+    "goVersion": "go1.26.2",
+    "compiler": "gc",
+    "platform": "windows/amd64"
+  },
+  "kustomizeVersion": "v5.8.1",
+  "serverVersion": {
+    "major": "1",
+    "minor": "35",
+    "emulationMajor": "1",
+    "emulationMinor": "35",
+    "minCompatibilityMajor": "1",
+    "minCompatibilityMinor": "34",
+    "gitVersion": "v1.35.5+k3s1",
+    "gitCommit": "6a4781ad53ee5cad273bedcd9462ae36ac97d798",
+    "gitTreeState": "clean",
+    "buildDate": "2026-05-20T11:15:10Z",
+    "goVersion": "go1.25.9",
+    "compiler": "gc",
+    "platform": "linux/amd64"
+  }
+}
+
+[exit_code=0]
+
+=== docker_engine | 2026-12-07T15:05:51+00:00 ===
+$ docker info --format '{{.NCPU}} {{.MemTotal}} {{.OperatingSystem}}'
+12 7928492032 Docker Desktop
+
+[exit_code=0]
+
+=== docker_containers | 2026-12-07T15:05:53+00:00 ===
+$ docker ps --format '{"name":{{json .Names}},"image":{{json .Image}},"status":{{json .Status}},"ports":{{json .Ports}}}'
+{"name":"journalfit-worker-scope","image":"journalfit-platform-worker-scope","status":"Up About an hour","ports":"127.0.0.1:9102->9101/tcp"}
+{"name":"capstone-grafana","image":"grafana/grafana:11.4.0","status":"Up About an hour","ports":"127.0.0.1:3000->3000/tcp"}
+{"name":"capstone-prometheus","image":"prom/prometheus:v3.1.0","status":"Up About an hour","ports":"127.0.0.1:9090->9090/tcp"}
+{"name":"journalfit-app","image":"abebf56e5279","status":"Up About an hour","ports":"127.0.0.1:8000->8000/tcp, 127.0.0.1:9100->9100/tcp"}
+{"name":"journalfit-worker-format","image":"journalfit-platform-worker-format","status":"Up 2 hours","ports":"127.0.0.1:9101->9101/tcp"}
+{"name":"capstone-keycloak","image":"quay.io/keycloak/keycloak:26.8.2","status":"Up 2 hours","ports":"127.0.0.1:8081->8080/tcp"}
+{"name":"journalfit-postgres","image":"postgres:17-alpine","status":"Up 2 hours (healthy)","ports":"0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp"}
+{"name":"journalfit-garage","image":"dxflrs/garage:v2.6.0","status":"Up 2 hours","ports":"127.0.0.1:3900->3900/tcp"}
+{"name":"k3d-capstone-tools","image":"ghcr.io/k3d-io/k3d-tools:5.9.0","status":"Up 2 hours","ports":""}
+{"name":"k3d-capstone-serverlb","image":"ghcr.io/k3d-io/k3d-proxy:5.9.0","status":"Up 2 hours","ports":"0.0.0.0:8088->80/tcp, [::]:8088->80/tcp, 0.0.0.0:8443->443/tcp, [::]:8443->443/tcp, 0.0.0.0:6550->6443/tcp"}
+{"name":"k3d-capstone-agent-0","image":"rancher/k3s:v1.35.5-k3s1","status":"Up 2 hours","ports":""}
+{"name":"k3d-capstone-server-0","image":"rancher/k3s:v1.35.5-k3s1","status":"Up 2 hours","ports":""}
+{"name":"capstone-registry","image":"registry:2","status":"Up 2 hours","ports":"127.0.0.1:5001->5000/tcp"}
+
+[exit_code=0]
+
+=== workload_status | 2026-12-07T15:05:53+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s get deployment,pods,pvc,hpa -n default -o wide
+NAME                                       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS      IMAGES                                     SELECTOR
+deployment.apps/journalfit-backend         2/2     1            2           85m   backend         registry:5000/journalfit-backend:9717c05   app=journalfit
+deployment.apps/journalfit-worker-format   1/1     1            1           85m   worker-format   registry:5000/journalfit-backend:9717c05   app=journalfit-worker-format
+deployment.apps/journalfit-worker-scope    1/1     1            1           85m   worker-scope    registry:5000/journalfit-backend:9717c05   app=journalfit-worker-scope
+deployment.apps/keycloak                   1/1     1            1           85m   keycloak        quay.io/keycloak/keycloak:26.8.2           app=keycloak
+
+NAME                                            READY   STATUS             RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+pod/garage-0                                    1/1     Running            0          85m   10.42.1.9    k3d-capstone-server-0   <none>           <none>
+pod/journalfit-backend-56d98fcd95-9dcrv         1/1     Running            0          85m   10.42.0.10   k3d-capstone-agent-0    <none>           <none>
+pod/journalfit-backend-56d98fcd95-h8qn4         1/1     Running            0          85m   10.42.0.11   k3d-capstone-agent-0    <none>           <none>
+pod/journalfit-backend-7f465cbd9d-k8cff         0/1     ImagePullBackOff   0          73m   10.42.0.16   k3d-capstone-agent-0    <none>           <none>
+pod/journalfit-db-setup-k2k6n                   0/1     Completed          0          85m   10.42.1.7    k3d-capstone-server-0   <none>           <none>
+pod/journalfit-worker-format-84b64cf74c-zfldx   1/1     Running            0          85m   10.42.0.9    k3d-capstone-agent-0    <none>           <none>
+pod/journalfit-worker-format-f9cddfb8-rpmct     0/1     ImagePullBackOff   0          73m   10.42.0.15   k3d-capstone-agent-0    <none>           <none>
+pod/journalfit-worker-scope-5888dcc65d-st6kd    0/1     ImagePullBackOff   0          73m   10.42.1.14   k3d-capstone-server-0   <none>           <none>
+pod/journalfit-worker-scope-6f67d5866f-kmzrj    1/1     Running            0          85m   10.42.1.6    k3d-capstone-server-0   <none>           <none>
+pod/keycloak-5dd4f5bffd-ls95t                   1/1     Running            0          73m   10.42.0.17   k3d-capstone-agent-0    <none>           <none>
+
+NAME                                       STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/data-garage-0        Bound    pvc-83f2973d-cfb7-4a01-819c-f2c9f4f203f0   2Gi        RWO            local-path     <unset>                 85m   Filesystem
+persistentvolumeclaim/journalfit-uploads   Bound    pvc-a711ca6c-9991-4c80-9f59-835ecb690c2d   1Gi        RWO            local-path     <unset>                 85m   Filesystem
+
+NAME                                                     REFERENCE                       TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/journalfit-backend   Deployment/journalfit-backend   cpu: 6%/70%   2         3         2          85m
+
+[exit_code=0]
+
+=== all_pods_status | 2026-12-07T15:05:53+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s get pods -A -o wide
+NAMESPACE     NAME                                               READY   STATUS             RESTARTS   AGE    IP           NODE                    NOMINATED NODE   READINESS GATES
+argocd        argocd-application-controller-0                    1/1     Running            0          84m    10.42.0.14   k3d-capstone-agent-0    <none>           <none>
+argocd        argocd-applicationset-controller-67bf6fd7-bdjvl    1/1     Running            0          84m    10.42.0.12   k3d-capstone-agent-0    <none>           <none>
+argocd        argocd-dex-server-dd6f48975-ghrt6                  1/1     Running            0          84m    10.42.1.10   k3d-capstone-server-0   <none>           <none>
+argocd        argocd-notifications-controller-6c77df89dc-mb2js   1/1     Running            0          84m    10.42.1.12   k3d-capstone-server-0   <none>           <none>
+argocd        argocd-redis-7bc765678f-hb8xv                      1/1     Running            0          84m    10.42.1.13   k3d-capstone-server-0   <none>           <none>
+argocd        argocd-repo-server-5fb5b49c66-rz6zn                1/1     Running            0          84m    10.42.0.13   k3d-capstone-agent-0    <none>           <none>
+argocd        argocd-server-769f65d584-cttrh                     1/1     Running            0          84m    10.42.1.11   k3d-capstone-server-0   <none>           <none>
+default       garage-0                                           1/1     Running            0          85m    10.42.1.9    k3d-capstone-server-0   <none>           <none>
+default       journalfit-backend-56d98fcd95-9dcrv                1/1     Running            0          85m    10.42.0.10   k3d-capstone-agent-0    <none>           <none>
+default       journalfit-backend-56d98fcd95-h8qn4                1/1     Running            0          85m    10.42.0.11   k3d-capstone-agent-0    <none>           <none>
+default       journalfit-backend-7f465cbd9d-k8cff                0/1     ImagePullBackOff   0          73m    10.42.0.16   k3d-capstone-agent-0    <none>           <none>
+default       journalfit-db-setup-k2k6n                          0/1     Completed          0          85m    10.42.1.7    k3d-capstone-server-0   <none>           <none>
+default       journalfit-worker-format-84b64cf74c-zfldx          1/1     Running            0          85m    10.42.0.9    k3d-capstone-agent-0    <none>           <none>
+default       journalfit-worker-format-f9cddfb8-rpmct            0/1     ImagePullBackOff   0          73m    10.42.0.15   k3d-capstone-agent-0    <none>           <none>
+default       journalfit-worker-scope-5888dcc65d-st6kd           0/1     ImagePullBackOff   0          73m    10.42.1.14   k3d-capstone-server-0   <none>           <none>
+default       journalfit-worker-scope-6f67d5866f-kmzrj           1/1     Running            0          85m    10.42.1.6    k3d-capstone-server-0   <none>           <none>
+default       keycloak-5dd4f5bffd-ls95t                          1/1     Running            0          73m    10.42.0.17   k3d-capstone-agent-0    <none>           <none>
+kube-system   coredns-8db54c48d-c6249                            1/1     Running            0          100m   10.42.1.2    k3d-capstone-server-0   <none>           <none>
+kube-system   helm-install-traefik-crd-z9hq6                     0/1     Completed          0          100m   10.42.0.4    k3d-capstone-agent-0    <none>           <none>
+kube-system   helm-install-traefik-zbddt                         0/1     Completed          1          100m   10.42.0.3    k3d-capstone-agent-0    <none>           <none>
+kube-system   local-path-provisioner-5d9d9885bc-d4l64            1/1     Running            0          100m   10.42.1.3    k3d-capstone-server-0   <none>           <none>
+kube-system   metrics-server-786d997795-hsrp4                    1/1     Running            0          100m   10.42.0.2    k3d-capstone-agent-0    <none>           <none>
+kube-system   svclb-traefik-25be46da-m7tn5                       2/2     Running            0          99m    10.42.1.4    k3d-capstone-server-0   <none>           <none>
+kube-system   svclb-traefik-25be46da-prht6                       2/2     Running            0          99m    10.42.0.5    k3d-capstone-agent-0    <none>           <none>
+kube-system   traefik-9bcdbbd9-4x2dp                             1/1     Running            0          99m    10.42.1.5    k3d-capstone-server-0   <none>           <none>
+
+[exit_code=0]
+
+=== argocd_applications | 2026-12-07T15:05:53+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s get applications -n argocd
+NAME                 SYNC STATUS   HEALTH STATUS
+journalfit-backend   OutOfSync     Degraded
+
+[exit_code=0]
+
+=== database_sizes | 2026-12-07T15:05:54+00:00 ===
+$ docker exec journalfit-postgres psql -U capstone -d postgres -Atc 'SELECT datname,pg_database_size(oid) FROM pg_database WHERE datname IN ('"'"'journalfit'"'"','"'"'keycloak'"'"') ORDER BY datname;'
+journalfit|9336499
+keycloak|14341811
+
+[exit_code=0]
+
+=== ai_check_usage | 2026-12-07T15:05:54+00:00 ===
+$ docker exec journalfit-postgres psql -U capstone -d journalfit -Atc 'SELECT COALESCE(ai_provider,'"'"'none'"'"'),COALESCE(ai_model,'"'"'none'"'"'),status,COUNT(*),SUM(tokens_in),SUM(tokens_out),SUM(est_cost_usd) FROM check_results WHERE check_type='"'"'scope'"'"' GROUP BY ai_provider,ai_model,status ORDER BY 1,2,3;'
+none|none|queued|1|0|0|0.000000
+
+[exit_code=0]
+
+=== upload_filesystem | 2026-12-07T15:05:54+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s exec -n default deployment/journalfit-backend -- df -Pk /app/uploads
+Filesystem           1024-blocks    Used Available Capacity Mounted on
+/dev/sdd             1055762868  48358116 953701280   5% /app/uploads
+
+[exit_code=0]
+
+=== nodes | 2026-12-07T15:05:54+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s get nodes -o json
+Projection: resource/image/status fields only; env/annotations omitted
+[
+  {
+    "name": "k3d-capstone-agent-0",
+    "storage_label": "uploads",
+    "capacity": {
+      "cpu": "12",
+      "ephemeral-storage": "1055762868Ki",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "7742668Ki",
+      "pods": "110"
+    },
+    "allocatable": {
+      "cpu": "12",
+      "ephemeral-storage": "1027046117185",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "7742668Ki",
+      "pods": "110"
+    },
+    "conditions": [
+      {
+        "lastHeartbeatTime": "2026-12-07T15:04:20Z",
+        "lastTransitionTime": "2026-12-07T13:25:22Z",
+        "message": "kubelet has sufficient memory available",
+        "reason": "KubeletHasSufficientMemory",
+        "status": "False",
+        "type": "MemoryPressure"
+      },
+      {
+        "lastHeartbeatTime": "2026-12-07T15:04:20Z",
+        "lastTransitionTime": "2026-12-07T13:25:22Z",
+        "message": "kubelet has no disk pressure",
+        "reason": "KubeletHasNoDiskPressure",
+        "status": "False",
+        "type": "DiskPressure"
+      },
+      {
+        "lastHeartbeatTime": "2026-12-07T15:04:20Z",
+        "lastTransitionTime": "2026-12-07T13:25:22Z",
+        "message": "kubelet has sufficient PID available",
+        "reason": "KubeletHasSufficientPID",
+        "status": "False",
+        "type": "PIDPressure"
+      },
+      {
+        "lastHeartbeatTime": "2026-12-07T15:04:20Z",
+        "lastTransitionTime": "2026-12-07T13:25:22Z",
+        "message": "kubelet is posting ready status",
+        "reason": "KubeletReady",
+        "status": "True",
+        "type": "Ready"
+      }
+    ]
+  },
+  {
+    "name": "k3d-capstone-server-0",
+    "storage_label": null,
+    "capacity": {
+      "cpu": "12",
+      "ephemeral-storage": "1055762868Ki",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "7742668Ki",
+      "pods": "110"
+    },
+    "allocatable": {
+      "cpu": "12",
+      "ephemeral-storage": "1027046117185",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "7742668Ki",
+      "pods": "110"
+    },
+    "conditions": [
+      {
+        "lastHeartbeatTime": "2026-12-07T15:04:38Z",
+        "lastTransitionTime": "2026-12-07T13:25:18Z",
+        "message": "kubelet has sufficient memory available",
+        "reason": "KubeletHasSufficientMemory",
+        "status": "False",
+        "type": "MemoryPressure"
+      },
+      {
+        "lastHeartbeatTime": "2026-12-07T15:04:38Z",
+        "lastTransitionTime": "2026-12-07T13:25:18Z",
+        "message": "kubelet has no disk pressure",
+        "reason": "KubeletHasNoDiskPressure",
+        "status": "False",
+        "type": "DiskPressure"
+      },
+      {
+        "lastHeartbeatTime": "2026-12-07T15:04:38Z",
+        "lastTransitionTime": "2026-12-07T13:25:18Z",
+        "message": "kubelet has sufficient PID available",
+        "reason": "KubeletHasSufficientPID",
+        "status": "False",
+        "type": "PIDPressure"
+      },
+      {
+        "lastHeartbeatTime": "2026-12-07T15:04:38Z",
+        "lastTransitionTime": "2026-12-07T13:25:19Z",
+        "message": "kubelet is posting ready status",
+        "reason": "KubeletReady",
+        "status": "True",
+        "type": "Ready"
+      }
+    ]
+  }
+]
+
+[exit_code=0]
+
+=== pods | 2026-12-07T15:05:55+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s get pods -A -o json
+Projection: resource/image/status fields only; env/annotations omitted
+[
+  {
+    "namespace": "argocd",
+    "name": "argocd-application-controller-0",
+    "node": "k3d-capstone-agent-0",
+    "phase": "Running",
+    "qos": "BestEffort",
+    "pod_security_context": {},
+    "containers": [
+      {
+        "name": "argocd-application-controller",
+        "image": "quay.io/argoproj/argocd:v2.11.0",
+        "resources": {},
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "readOnlyRootFilesystem": true,
+          "runAsNonRoot": true,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "argocd-application-controller",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "quay.io/argoproj/argocd@sha256:e81cfc1f5761edc54684e00ca7f368a2a95ccd80a032ad9f1f97eaa3fdfb06c7",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:42:30Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "argocd",
+    "name": "argocd-applicationset-controller-67bf6fd7-bdjvl",
+    "node": "k3d-capstone-agent-0",
+    "phase": "Running",
+    "qos": "BestEffort",
+    "pod_security_context": {},
+    "containers": [
+      {
+        "name": "argocd-applicationset-controller",
+        "image": "quay.io/argoproj/argocd:v2.11.0",
+        "resources": {},
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "readOnlyRootFilesystem": true,
+          "runAsNonRoot": true,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "argocd-applicationset-controller",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "quay.io/argoproj/argocd@sha256:e81cfc1f5761edc54684e00ca7f368a2a95ccd80a032ad9f1f97eaa3fdfb06c7",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:42:30Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "argocd",
+    "name": "argocd-dex-server-dd6f48975-ghrt6",
+    "node": "k3d-capstone-server-0",
+    "phase": "Running",
+    "qos": "BestEffort",
+    "pod_security_context": {},
+    "containers": [
+      {
+        "name": "dex",
+        "image": "ghcr.io/dexidp/dex:v2.38.0",
+        "resources": {},
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "readOnlyRootFilesystem": true,
+          "runAsNonRoot": true,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        }
+      }
+    ],
+    "init_containers": [
+      {
+        "name": "copyutil",
+        "image": "quay.io/argoproj/argocd:v2.11.0",
+        "resources": {},
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "readOnlyRootFilesystem": true,
+          "runAsNonRoot": true,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        }
+      }
+    ],
+    "container_statuses": [
+      {
+        "name": "dex",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "ghcr.io/dexidp/dex@sha256:b1d793440a98d7ecde7fa5dbc8cee1204ef0e8918d9e51ef6201f50d12d55925",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:42:44Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "argocd",
+    "name": "argocd-notifications-controller-6c77df89dc-mb2js",
+    "node": "k3d-capstone-server-0",
+    "phase": "Running",
+    "qos": "BestEffort",
+    "pod_security_context": {
+      "runAsNonRoot": true,
+      "seccompProfile": {
+        "type": "RuntimeDefault"
+      }
+    },
+    "containers": [
+      {
+        "name": "argocd-notifications-controller",
+        "image": "quay.io/argoproj/argocd:v2.11.0",
+        "resources": {},
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "readOnlyRootFilesystem": true
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "argocd-notifications-controller",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "quay.io/argoproj/argocd@sha256:e81cfc1f5761edc54684e00ca7f368a2a95ccd80a032ad9f1f97eaa3fdfb06c7",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:42:32Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "argocd",
+    "name": "argocd-redis-7bc765678f-hb8xv",
+    "node": "k3d-capstone-server-0",
+    "phase": "Running",
+    "qos": "BestEffort",
+    "pod_security_context": {
+      "runAsNonRoot": true,
+      "runAsUser": 999,
+      "seccompProfile": {
+        "type": "RuntimeDefault"
+      }
+    },
+    "containers": [
+      {
+        "name": "redis",
+        "image": "redis:7.0.14-alpine",
+        "resources": {},
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "readOnlyRootFilesystem": true
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "redis",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "docker.io/library/redis@sha256:45de526e9fbc1a4b183957ab93a448294181fae10ced9184fc6efe9956ca0ccc",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:42:21Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "argocd",
+    "name": "argocd-repo-server-5fb5b49c66-rz6zn",
+    "node": "k3d-capstone-agent-0",
+    "phase": "Running",
+    "qos": "BestEffort",
+    "pod_security_context": {},
+    "containers": [
+      {
+        "name": "argocd-repo-server",
+        "image": "quay.io/argoproj/argocd:v2.11.0",
+        "resources": {},
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "readOnlyRootFilesystem": true,
+          "runAsNonRoot": true,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        }
+      }
+    ],
+    "init_containers": [
+      {
+        "name": "copyutil",
+        "image": "quay.io/argoproj/argocd:v2.11.0",
+        "resources": {},
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "readOnlyRootFilesystem": true,
+          "runAsNonRoot": true,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        }
+      }
+    ],
+    "container_statuses": [
+      {
+        "name": "argocd-repo-server",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "quay.io/argoproj/argocd@sha256:e81cfc1f5761edc54684e00ca7f368a2a95ccd80a032ad9f1f97eaa3fdfb06c7",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:42:33Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "argocd",
+    "name": "argocd-server-769f65d584-cttrh",
+    "node": "k3d-capstone-server-0",
+    "phase": "Running",
+    "qos": "BestEffort",
+    "pod_security_context": {},
+    "containers": [
+      {
+        "name": "argocd-server",
+        "image": "quay.io/argoproj/argocd:v2.11.0",
+        "resources": {},
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "readOnlyRootFilesystem": true,
+          "runAsNonRoot": true,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "argocd-server",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "quay.io/argoproj/argocd@sha256:e81cfc1f5761edc54684e00ca7f368a2a95ccd80a032ad9f1f97eaa3fdfb06c7",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:42:32Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "default",
+    "name": "garage-0",
+    "node": "k3d-capstone-server-0",
+    "phase": "Running",
+    "qos": "Burstable",
+    "pod_security_context": {},
+    "containers": [
+      {
+        "name": "garage",
+        "image": "dxflrs/garage:v2.6.0",
+        "resources": {
+          "limits": {
+            "cpu": "500m",
+            "memory": "512Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        "securityContext": null
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "garage",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "docker.io/dxflrs/garage@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:40:59Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "default",
+    "name": "journalfit-backend-56d98fcd95-9dcrv",
+    "node": "k3d-capstone-agent-0",
+    "phase": "Running",
+    "qos": "Burstable",
+    "pod_security_context": {
+      "fsGroup": 10001,
+      "fsGroupChangePolicy": "OnRootMismatch",
+      "runAsGroup": 10001,
+      "runAsNonRoot": true,
+      "runAsUser": 10001
+    },
+    "containers": [
+      {
+        "name": "backend",
+        "image": "registry:5000/journalfit-backend:ceaab85",
+        "resources": {
+          "limits": {
+            "cpu": "250m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "backend",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "registry:5000/journalfit-backend@sha256:5dab10fb1ec4b5cc5440091e08abc20185539f364b975c4ae6b205be5ccfc630",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:41:01Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "default",
+    "name": "journalfit-backend-56d98fcd95-h8qn4",
+    "node": "k3d-capstone-agent-0",
+    "phase": "Running",
+    "qos": "Burstable",
+    "pod_security_context": {
+      "fsGroup": 10001,
+      "fsGroupChangePolicy": "OnRootMismatch",
+      "runAsGroup": 10001,
+      "runAsNonRoot": true,
+      "runAsUser": 10001
+    },
+    "containers": [
+      {
+        "name": "backend",
+        "image": "registry:5000/journalfit-backend:ceaab85",
+        "resources": {
+          "limits": {
+            "cpu": "250m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "backend",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "registry:5000/journalfit-backend@sha256:5dab10fb1ec4b5cc5440091e08abc20185539f364b975c4ae6b205be5ccfc630",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:41:01Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "default",
+    "name": "journalfit-backend-7f465cbd9d-k8cff",
+    "node": "k3d-capstone-agent-0",
+    "phase": "Pending",
+    "qos": "Burstable",
+    "pod_security_context": {
+      "fsGroup": 10001,
+      "fsGroupChangePolicy": "OnRootMismatch",
+      "runAsGroup": 10001,
+      "runAsNonRoot": true,
+      "runAsUser": 10001
+    },
+    "containers": [
+      {
+        "name": "backend",
+        "image": "registry:5000/journalfit-backend:9717c05",
+        "resources": {
+          "limits": {
+            "cpu": "250m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "backend",
+        "ready": false,
+        "restartCount": 0,
+        "imageID": "",
+        "state": {
+          "waiting": {
+            "message": "Back-off pulling image \"registry:5000/journalfit-backend:9717c05\": ErrImagePull: rpc error: code = NotFound desc = failed to pull and unpack image \"registry:5000/journalfit-backend:9717c05\": failed to resolve reference \"registry:5000/journalfit-backend:9717c05\": registry:5000/journalfit-backend:9717c05: not found",
+            "reason": "ImagePullBackOff"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "default",
+    "name": "journalfit-db-setup-k2k6n",
+    "node": "k3d-capstone-server-0",
+    "phase": "Succeeded",
+    "qos": "Burstable",
+    "pod_security_context": {
+      "runAsGroup": 10001,
+      "runAsNonRoot": true,
+      "runAsUser": 10001
+    },
+    "containers": [
+      {
+        "name": "seed",
+        "image": "registry:5000/journalfit-backend:ceaab85",
+        "resources": {
+          "limits": {
+            "cpu": "200m",
+            "memory": "192Mi"
+          },
+          "requests": {
+            "cpu": "50m",
+            "memory": "64Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ],
+    "init_containers": [
+      {
+        "name": "migrate",
+        "image": "registry:5000/journalfit-backend:ceaab85",
+        "resources": {
+          "limits": {
+            "cpu": "200m",
+            "memory": "192Mi"
+          },
+          "requests": {
+            "cpu": "50m",
+            "memory": "64Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ],
+    "container_statuses": [
+      {
+        "name": "seed",
+        "ready": false,
+        "restartCount": 0,
+        "imageID": "registry:5000/journalfit-backend@sha256:5dab10fb1ec4b5cc5440091e08abc20185539f364b975c4ae6b205be5ccfc630",
+        "state": {
+          "terminated": {
+            "containerID": "containerd://d9d96c68e86f4abfa42047048d7deea041f08fc354cc9ccd15bb909cd044730a",
+            "exitCode": 0,
+            "finishedAt": "2026-12-07T13:40:51Z",
+            "reason": "Completed",
+            "startedAt": "2026-12-07T13:40:47Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "default",
+    "name": "journalfit-worker-format-84b64cf74c-zfldx",
+    "node": "k3d-capstone-agent-0",
+    "phase": "Running",
+    "qos": "Burstable",
+    "pod_security_context": {
+      "fsGroup": 10001,
+      "fsGroupChangePolicy": "OnRootMismatch",
+      "runAsGroup": 10001,
+      "runAsNonRoot": true,
+      "runAsUser": 10001
+    },
+    "containers": [
+      {
+        "name": "worker-format",
+        "image": "registry:5000/journalfit-backend:ceaab85",
+        "resources": {
+          "limits": {
+            "cpu": "250m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "worker-format",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "registry:5000/journalfit-backend@sha256:5dab10fb1ec4b5cc5440091e08abc20185539f364b975c4ae6b205be5ccfc630",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:41:01Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "default",
+    "name": "journalfit-worker-format-f9cddfb8-rpmct",
+    "node": "k3d-capstone-agent-0",
+    "phase": "Pending",
+    "qos": "Burstable",
+    "pod_security_context": {
+      "fsGroup": 10001,
+      "fsGroupChangePolicy": "OnRootMismatch",
+      "runAsGroup": 10001,
+      "runAsNonRoot": true,
+      "runAsUser": 10001
+    },
+    "containers": [
+      {
+        "name": "worker-format",
+        "image": "registry:5000/journalfit-backend:9717c05",
+        "resources": {
+          "limits": {
+            "cpu": "250m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "worker-format",
+        "ready": false,
+        "restartCount": 0,
+        "imageID": "",
+        "state": {
+          "waiting": {
+            "message": "Back-off pulling image \"registry:5000/journalfit-backend:9717c05\": ErrImagePull: rpc error: code = NotFound desc = failed to pull and unpack image \"registry:5000/journalfit-backend:9717c05\": failed to resolve reference \"registry:5000/journalfit-backend:9717c05\": registry:5000/journalfit-backend:9717c05: not found",
+            "reason": "ImagePullBackOff"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "default",
+    "name": "journalfit-worker-scope-5888dcc65d-st6kd",
+    "node": "k3d-capstone-server-0",
+    "phase": "Pending",
+    "qos": "Burstable",
+    "pod_security_context": {
+      "runAsGroup": 10001,
+      "runAsNonRoot": true,
+      "runAsUser": 10001
+    },
+    "containers": [
+      {
+        "name": "worker-scope",
+        "image": "registry:5000/journalfit-backend:9717c05",
+        "resources": {
+          "limits": {
+            "cpu": "200m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "50m",
+            "memory": "128Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "worker-scope",
+        "ready": false,
+        "restartCount": 0,
+        "imageID": "",
+        "state": {
+          "waiting": {
+            "message": "Back-off pulling image \"registry:5000/journalfit-backend:9717c05\": ErrImagePull: rpc error: code = NotFound desc = failed to pull and unpack image \"registry:5000/journalfit-backend:9717c05\": failed to resolve reference \"registry:5000/journalfit-backend:9717c05\": registry:5000/journalfit-backend:9717c05: not found",
+            "reason": "ImagePullBackOff"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "default",
+    "name": "journalfit-worker-scope-6f67d5866f-kmzrj",
+    "node": "k3d-capstone-server-0",
+    "phase": "Running",
+    "qos": "Burstable",
+    "pod_security_context": {
+      "runAsGroup": 10001,
+      "runAsNonRoot": true,
+      "runAsUser": 10001
+    },
+    "containers": [
+      {
+        "name": "worker-scope",
+        "image": "registry:5000/journalfit-backend:ceaab85",
+        "resources": {
+          "limits": {
+            "cpu": "200m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "50m",
+            "memory": "128Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "worker-scope",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "registry:5000/journalfit-backend@sha256:5dab10fb1ec4b5cc5440091e08abc20185539f364b975c4ae6b205be5ccfc630",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:40:43Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "default",
+    "name": "keycloak-5dd4f5bffd-ls95t",
+    "node": "k3d-capstone-agent-0",
+    "phase": "Running",
+    "qos": "Burstable",
+    "pod_security_context": {
+      "fsGroup": 1000,
+      "fsGroupChangePolicy": "OnRootMismatch",
+      "runAsGroup": 1000,
+      "runAsNonRoot": true,
+      "runAsUser": 1000
+    },
+    "containers": [
+      {
+        "name": "keycloak",
+        "image": "quay.io/keycloak/keycloak:26.8.2",
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          },
+          "requests": {
+            "cpu": "250m",
+            "memory": "512Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "keycloak",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "quay.io/keycloak/keycloak@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:52:26Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "kube-system",
+    "name": "coredns-8db54c48d-c6249",
+    "node": "k3d-capstone-server-0",
+    "phase": "Running",
+    "qos": "Burstable",
+    "pod_security_context": {},
+    "containers": [
+      {
+        "name": "coredns",
+        "image": "rancher/mirrored-coredns-coredns:1.14.3",
+        "resources": {
+          "limits": {
+            "memory": "170Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "70Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "add": [
+              "NET_BIND_SERVICE"
+            ],
+            "drop": [
+              "all"
+            ]
+          },
+          "readOnlyRootFilesystem": true
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "coredns",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "docker.io/rancher/mirrored-coredns-coredns@sha256:b21d26b915e10acb5bc78715c1e8b6047ab2675389b2bcc18b3a6499d90e74c0",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:26:53Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "kube-system",
+    "name": "helm-install-traefik-crd-z9hq6",
+    "node": "k3d-capstone-agent-0",
+    "phase": "Succeeded",
+    "qos": "Burstable",
+    "pod_security_context": {
+      "runAsNonRoot": true,
+      "seccompProfile": {
+        "type": "RuntimeDefault"
+      }
+    },
+    "containers": [
+      {
+        "name": "helm",
+        "image": "rancher/klipper-helm:v0.10.0-build20260513",
+        "resources": {
+          "limits": {
+            "cpu": "32",
+            "memory": "32G"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "10M"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "readOnlyRootFilesystem": true
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "helm",
+        "ready": false,
+        "restartCount": 0,
+        "imageID": "docker.io/rancher/klipper-helm@sha256:aa6dc50066508ce3940f511c318b810046c4f336c5c5edd3469c2f146a13731b",
+        "state": {
+          "terminated": {
+            "containerID": "containerd://e0c578eec11bb10a999382d81afdb92708d286df79ee02f5a2567a02a3abda19",
+            "exitCode": 0,
+            "finishedAt": "2026-12-07T13:26:21Z",
+            "message": "Installing helm chart\n",
+            "reason": "Completed",
+            "startedAt": "2026-12-07T13:26:17Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "kube-system",
+    "name": "helm-install-traefik-zbddt",
+    "node": "k3d-capstone-agent-0",
+    "phase": "Succeeded",
+    "qos": "Burstable",
+    "pod_security_context": {
+      "runAsNonRoot": true,
+      "seccompProfile": {
+        "type": "RuntimeDefault"
+      }
+    },
+    "containers": [
+      {
+        "name": "helm",
+        "image": "rancher/klipper-helm:v0.10.0-build20260513",
+        "resources": {
+          "limits": {
+            "cpu": "32",
+            "memory": "32G"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "10M"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "readOnlyRootFilesystem": true
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "helm",
+        "ready": false,
+        "restartCount": 1,
+        "imageID": "docker.io/rancher/klipper-helm@sha256:aa6dc50066508ce3940f511c318b810046c4f336c5c5edd3469c2f146a13731b",
+        "state": {
+          "terminated": {
+            "containerID": "containerd://668b37ddb5ee9205db52f83339943ff2bca089d39e4c68a420b4dfb2eed7f842",
+            "exitCode": 0,
+            "finishedAt": "2026-12-07T13:26:23Z",
+            "message": "Installing helm chart\n",
+            "reason": "Completed",
+            "startedAt": "2026-12-07T13:26:20Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "kube-system",
+    "name": "local-path-provisioner-5d9d9885bc-d4l64",
+    "node": "k3d-capstone-server-0",
+    "phase": "Running",
+    "qos": "BestEffort",
+    "pod_security_context": {},
+    "containers": [
+      {
+        "name": "local-path-provisioner",
+        "image": "rancher/local-path-provisioner:v0.0.36",
+        "resources": {},
+        "securityContext": null
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "local-path-provisioner",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "docker.io/rancher/local-path-provisioner@sha256:1eba82e9c386038b4af6d69cca7519fac738c28c42735ed48ce70c882ad0d80f",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:26:39Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "kube-system",
+    "name": "metrics-server-786d997795-hsrp4",
+    "node": "k3d-capstone-agent-0",
+    "phase": "Running",
+    "qos": "Burstable",
+    "pod_security_context": {},
+    "containers": [
+      {
+        "name": "metrics-server",
+        "image": "rancher/mirrored-metrics-server:v0.8.1",
+        "resources": {
+          "requests": {
+            "cpu": "100m",
+            "memory": "70Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "readOnlyRootFilesystem": true,
+          "runAsNonRoot": true,
+          "runAsUser": 1000
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "metrics-server",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "docker.io/rancher/mirrored-metrics-server@sha256:b2d2efaf5ac3b366ed0f839d2412a2c4279d4fc2a2a733f12c52133faed36c41",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:26:22Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "kube-system",
+    "name": "svclb-traefik-25be46da-m7tn5",
+    "node": "k3d-capstone-server-0",
+    "phase": "Running",
+    "qos": "BestEffort",
+    "pod_security_context": {
+      "sysctls": [
+        {
+          "name": "net.ipv4.ip_forward",
+          "value": "1"
+        }
+      ]
+    },
+    "containers": [
+      {
+        "name": "lb-tcp-80",
+        "image": "rancher/klipper-lb:v0.4.17",
+        "resources": {},
+        "securityContext": {
+          "capabilities": {
+            "add": [
+              "NET_ADMIN"
+            ]
+          }
+        }
+      },
+      {
+        "name": "lb-tcp-443",
+        "image": "rancher/klipper-lb:v0.4.17",
+        "resources": {},
+        "securityContext": {
+          "capabilities": {
+            "add": [
+              "NET_ADMIN"
+            ]
+          }
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "lb-tcp-443",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "docker.io/rancher/klipper-lb@sha256:910944bb0bd94f060a82a56ca1ea1c577d3e49b3473a093a47a985f32e92d94a",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:26:35Z"
+          }
+        }
+      },
+      {
+        "name": "lb-tcp-80",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "docker.io/rancher/klipper-lb@sha256:910944bb0bd94f060a82a56ca1ea1c577d3e49b3473a093a47a985f32e92d94a",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:26:35Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "kube-system",
+    "name": "svclb-traefik-25be46da-prht6",
+    "node": "k3d-capstone-agent-0",
+    "phase": "Running",
+    "qos": "BestEffort",
+    "pod_security_context": {
+      "sysctls": [
+        {
+          "name": "net.ipv4.ip_forward",
+          "value": "1"
+        }
+      ]
+    },
+    "containers": [
+      {
+        "name": "lb-tcp-80",
+        "image": "rancher/klipper-lb:v0.4.17",
+        "resources": {},
+        "securityContext": {
+          "capabilities": {
+            "add": [
+              "NET_ADMIN"
+            ]
+          }
+        }
+      },
+      {
+        "name": "lb-tcp-443",
+        "image": "rancher/klipper-lb:v0.4.17",
+        "resources": {},
+        "securityContext": {
+          "capabilities": {
+            "add": [
+              "NET_ADMIN"
+            ]
+          }
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "lb-tcp-443",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "docker.io/rancher/klipper-lb@sha256:910944bb0bd94f060a82a56ca1ea1c577d3e49b3473a093a47a985f32e92d94a",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:26:38Z"
+          }
+        }
+      },
+      {
+        "name": "lb-tcp-80",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "docker.io/rancher/klipper-lb@sha256:910944bb0bd94f060a82a56ca1ea1c577d3e49b3473a093a47a985f32e92d94a",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:26:38Z"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "namespace": "kube-system",
+    "name": "traefik-9bcdbbd9-4x2dp",
+    "node": "k3d-capstone-server-0",
+    "phase": "Running",
+    "qos": "BestEffort",
+    "pod_security_context": {
+      "runAsGroup": 65532,
+      "runAsNonRoot": true,
+      "runAsUser": 65532,
+      "seccompProfile": {
+        "type": "RuntimeDefault"
+      }
+    },
+    "containers": [
+      {
+        "name": "traefik",
+        "image": "rancher/mirrored-library-traefik:3.6.13",
+        "resources": {},
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "readOnlyRootFilesystem": true
+        }
+      }
+    ],
+    "init_containers": [],
+    "container_statuses": [
+      {
+        "name": "traefik",
+        "ready": true,
+        "restartCount": 0,
+        "imageID": "docker.io/rancher/mirrored-library-traefik@sha256:34d5089d0b414945342848518b383f11f5b3a645504ed87b77ffeb9d683d0e48",
+        "state": {
+          "running": {
+            "startedAt": "2026-12-07T13:26:50Z"
+          }
+        }
+      }
+    ]
+  }
+]
+
+[exit_code=0]
+
+=== deployments | 2026-12-07T15:05:55+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s get deployments -n default -o json
+Projection: resource/image/status fields only; env/annotations omitted
+[
+  {
+    "name": "journalfit-backend",
+    "replicas": 2,
+    "ready_replicas": 2,
+    "strategy": {
+      "rollingUpdate": {
+        "maxSurge": 1,
+        "maxUnavailable": 0
+      },
+      "type": "RollingUpdate"
+    },
+    "node_selector": {
+      "journalfit-storage": "uploads"
+    },
+    "containers": [
+      {
+        "name": "backend",
+        "image": "registry:5000/journalfit-backend:9717c05",
+        "resources": {
+          "limits": {
+            "cpu": "250m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "journalfit-worker-format",
+    "replicas": 1,
+    "ready_replicas": 1,
+    "strategy": {
+      "rollingUpdate": {
+        "maxSurge": "25%",
+        "maxUnavailable": "25%"
+      },
+      "type": "RollingUpdate"
+    },
+    "node_selector": {
+      "journalfit-storage": "uploads"
+    },
+    "containers": [
+      {
+        "name": "worker-format",
+        "image": "registry:5000/journalfit-backend:9717c05",
+        "resources": {
+          "limits": {
+            "cpu": "250m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "journalfit-worker-scope",
+    "replicas": 1,
+    "ready_replicas": 1,
+    "strategy": {
+      "rollingUpdate": {
+        "maxSurge": "25%",
+        "maxUnavailable": "25%"
+      },
+      "type": "RollingUpdate"
+    },
+    "node_selector": {},
+    "containers": [
+      {
+        "name": "worker-scope",
+        "image": "registry:5000/journalfit-backend:9717c05",
+        "resources": {
+          "limits": {
+            "cpu": "200m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "50m",
+            "memory": "128Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "keycloak",
+    "replicas": 1,
+    "ready_replicas": 1,
+    "strategy": {
+      "type": "Recreate"
+    },
+    "node_selector": {},
+    "containers": [
+      {
+        "name": "keycloak",
+        "image": "quay.io/keycloak/keycloak:26.8.2",
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          },
+          "requests": {
+            "cpu": "250m",
+            "memory": "512Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ]
+  }
+]
+
+[exit_code=0]
+
+=== statefulsets | 2026-12-07T15:05:55+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s get statefulsets -n default -o json
+Projection: resource/image/status fields only; env/annotations omitted
+[
+  {
+    "name": "garage",
+    "replicas": 1,
+    "ready_replicas": 1,
+    "strategy": null,
+    "node_selector": {},
+    "containers": [
+      {
+        "name": "garage",
+        "image": "dxflrs/garage:v2.6.0",
+        "resources": {
+          "limits": {
+            "cpu": "500m",
+            "memory": "512Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        "securityContext": null
+      }
+    ]
+  }
+]
+
+[exit_code=0]
+
+=== hpa | 2026-12-07T15:05:55+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s get hpa journalfit-backend -n default -o json
+Projection: resource/image/status fields only; env/annotations omitted
+{
+  "spec": {
+    "behavior": {
+      "scaleDown": {
+        "policies": [
+          {
+            "periodSeconds": 30,
+            "type": "Pods",
+            "value": 1
+          }
+        ],
+        "selectPolicy": "Max",
+        "stabilizationWindowSeconds": 60
+      },
+      "scaleUp": {
+        "policies": [
+          {
+            "periodSeconds": 30,
+            "type": "Pods",
+            "value": 1
+          }
+        ],
+        "selectPolicy": "Max",
+        "stabilizationWindowSeconds": 0
+      }
+    },
+    "maxReplicas": 3,
+    "metrics": [
+      {
+        "resource": {
+          "name": "cpu",
+          "target": {
+            "averageUtilization": 70,
+            "type": "Utilization"
+          }
+        },
+        "type": "Resource"
+      }
+    ],
+    "minReplicas": 2,
+    "scaleTargetRef": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "name": "journalfit-backend"
+    }
+  },
+  "status": {
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-12-07T13:40:47Z",
+        "message": "recommended size matches current size",
+        "reason": "ReadyForNewScale",
+        "status": "True",
+        "type": "AbleToScale"
+      },
+      {
+        "lastTransitionTime": "2026-12-07T13:42:08Z",
+        "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+        "reason": "ValidMetricFound",
+        "status": "True",
+        "type": "ScalingActive"
+      },
+      {
+        "lastTransitionTime": "2026-12-07T13:42:08Z",
+        "message": "the desired replica count is less than the minimum replica count",
+        "reason": "TooFewReplicas",
+        "status": "True",
+        "type": "ScalingLimited"
+      }
+    ],
+    "currentMetrics": [
+      {
+        "resource": {
+          "current": {
+            "averageUtilization": 6,
+            "averageValue": "6m"
+          },
+          "name": "cpu"
+        },
+        "type": "Resource"
+      }
+    ],
+    "currentReplicas": 2,
+    "desiredReplicas": 2,
+    "lastScaleTime": "2026-12-07T13:40:47Z"
+  }
+}
+
+[exit_code=0]
+
+=== backend_config | 2026-12-07T15:05:56+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s get configmap journalfit-backend-config -n default -o json
+Projection: resource/image/status fields only; env/annotations omitted
+{
+  "NODE_ENV": "production",
+  "AUTH_MODE": "jwt",
+  "DB_HOST": "host.k3d.internal",
+  "KEYCLOAK_ISSUER": "http://keycloak.localhost:8088/realms/journalfit",
+  "KEYCLOAK_AUDIENCE": "journalfit-api",
+  "AI_MODE": "mock",
+  "GROQ_MODEL": "openai/gpt-oss-20b",
+  "AI_PRICE_IN_PER_1M": "0",
+  "AI_PRICE_OUT_PER_1M": "0",
+  "AI_MAX_OUTPUT_TOKENS": null,
+  "STORAGE_DRIVER": "s3"
+}
+
+[exit_code=0]
+
+=== backend_image_local_presence | 2026-12-07T15:05:56+00:00 ===
+$ docker image ls -q localhost:5001/journalfit-backend:9717c05
+
+[exit_code=0]
+
+=== docker_limits_journalfit-worker-scope | 2026-12-07T15:05:56+00:00 ===
+$ docker inspect journalfit-worker-scope --format '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
+{"name":"/journalfit-worker-scope","memory_limit_bytes":0,"nano_cpus":0}
+
+[exit_code=0]
+
+=== docker_limits_capstone-grafana | 2026-12-07T15:05:56+00:00 ===
+$ docker inspect capstone-grafana --format '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
+{"name":"/capstone-grafana","memory_limit_bytes":0,"nano_cpus":0}
+
+[exit_code=0]
+
+=== docker_limits_capstone-prometheus | 2026-12-07T15:05:56+00:00 ===
+$ docker inspect capstone-prometheus --format '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
+{"name":"/capstone-prometheus","memory_limit_bytes":0,"nano_cpus":0}
+
+[exit_code=0]
+
+=== docker_limits_journalfit-app | 2026-12-07T15:05:56+00:00 ===
+$ docker inspect journalfit-app --format '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
+{"name":"/journalfit-app","memory_limit_bytes":0,"nano_cpus":0}
+
+[exit_code=0]
+
+=== docker_limits_journalfit-worker-format | 2026-12-07T15:05:56+00:00 ===
+$ docker inspect journalfit-worker-format --format '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
+{"name":"/journalfit-worker-format","memory_limit_bytes":0,"nano_cpus":0}
+
+[exit_code=0]
+
+=== docker_limits_capstone-keycloak | 2026-12-07T15:05:56+00:00 ===
+$ docker inspect capstone-keycloak --format '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
+{"name":"/capstone-keycloak","memory_limit_bytes":0,"nano_cpus":0}
+
+[exit_code=0]
+
+=== docker_limits_journalfit-postgres | 2026-12-07T15:05:56+00:00 ===
+$ docker inspect journalfit-postgres --format '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
+{"name":"/journalfit-postgres","memory_limit_bytes":0,"nano_cpus":0}
+
+[exit_code=0]
+
+=== docker_limits_journalfit-garage | 2026-12-07T15:05:57+00:00 ===
+$ docker inspect journalfit-garage --format '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
+{"name":"/journalfit-garage","memory_limit_bytes":0,"nano_cpus":0}
+
+[exit_code=0]
+
+=== docker_limits_k3d-capstone-tools | 2026-12-07T15:05:57+00:00 ===
+$ docker inspect k3d-capstone-tools --format '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
+{"name":"/k3d-capstone-tools","memory_limit_bytes":0,"nano_cpus":0}
+
+[exit_code=0]
+
+=== docker_limits_k3d-capstone-serverlb | 2026-12-07T15:05:57+00:00 ===
+$ docker inspect k3d-capstone-serverlb --format '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
+{"name":"/k3d-capstone-serverlb","memory_limit_bytes":0,"nano_cpus":0}
+
+[exit_code=0]
+
+=== docker_limits_k3d-capstone-agent-0 | 2026-12-07T15:05:57+00:00 ===
+$ docker inspect k3d-capstone-agent-0 --format '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
+{"name":"/k3d-capstone-agent-0","memory_limit_bytes":0,"nano_cpus":0}
+
+[exit_code=0]
+
+=== docker_limits_k3d-capstone-server-0 | 2026-12-07T15:05:57+00:00 ===
+$ docker inspect k3d-capstone-server-0 --format '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
+{"name":"/k3d-capstone-server-0","memory_limit_bytes":0,"nano_cpus":0}
+
+[exit_code=0]
+
+=== docker_limits_capstone-registry | 2026-12-07T15:05:57+00:00 ===
+$ docker inspect capstone-registry --format '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
+{"name":"/capstone-registry","memory_limit_bytes":0,"nano_cpus":0}
+
+[exit_code=0]
+
+=== HTTP probes (credentials and tokens excluded) ===
+{
+  "api_readiness": {
+    "timestamp": "2026-12-07T15:05:57+00:00",
+    "url": "http://127.0.0.1:8088/health/ready",
+    "host": "journalfit.localhost",
+    "http_status": 200,
+    "body": "{\"status\":\"ready\",\"database\":\"connected\",\"queue\":\"ready\",\"timestamp\":\"2026-12-07T15:06:05.634Z\"}"
+  },
+  "api_without_token": {
+    "timestamp": "2026-12-07T15:05:58+00:00",
+    "url": "http://127.0.0.1:8088/api/auth/me",
+    "host": "journalfit.localhost",
+    "http_status": 401,
+    "body": "{\"error\":{\"code\":\"UNAUTHENTICATED\",\"message\":\"Authorization bearer token is required.\",\"request_id\":\"182fd2e6-a1d5-4193-922e-373923d6b879\"}}"
+  },
+  "keycloak_discovery": {
+    "timestamp": "2026-12-07T15:06:03+00:00",
+    "url": "http://127.0.0.1:8088/realms/journalfit/.well-known/openid-configuration",
+    "host": "keycloak.localhost",
+    "http_status": 200,
+    "body": {
+      "issuer": "http://keycloak.localhost:8088/realms/journalfit"
+    }
+  },
+  "prometheus_ready": {
+    "timestamp": "2026-12-07T15:06:03+00:00",
+    "url": "http://127.0.0.1:9090/-/ready",
+    "host": null,
+    "http_status": 200,
+    "body": "Prometheus Server is Ready."
+  },
+  "grafana_health": {
+    "timestamp": "2026-12-07T15:06:03+00:00",
+    "url": "http://127.0.0.1:3000/api/health",
+    "host": null,
+    "http_status": 200,
+    "body": "{\n  \"database\": \"ok\",\n  \"version\": \"11.4.0\",\n  \"commit\": \"b58701869e1a11b696010a6f28bd96b68a2cf0d0\"\n}"
+  },
+  "demo_token_grant": {
+    "http_status": 200,
+    "token_present": true
+  },
+  "api_valid_jwt": {
+    "http_status": 200,
+    "body": {
+      "user_id": "user-a-01",
+      "sub": "11111111-1111-4111-8111-000000000001",
+      "tenant_id": "tenant-a",
+      "role": "author",
+      "roles": [
+        "author"
+      ],
+      "name": "Author Tenant A",
+      "email": "author.a@tenant-a.test"
+    }
+  },
+  "prometheus_targets": {
+    "http_status": 200,
+    "data": {
+      "status": "success",
+      "data": {
+        "activeTargets": [
+          {
+            "discoveredLabels": {
+              "__address__": "app:9100",
+              "__metrics_path__": "/metrics",
+              "__scheme__": "http",
+              "__scrape_interval__": "10s",
+              "__scrape_timeout__": "10s",
+              "environment": "local-compose",
+              "job": "journalfit-backend"
+            },
+            "labels": {
+              "environment": "local-compose",
+              "instance": "app:9100",
+              "job": "journalfit-backend"
+            },
+            "scrapePool": "journalfit-backend",
+            "scrapeUrl": "http://app:9100/metrics",
+            "globalUrl": "http://app:9100/metrics",
+            "lastError": "",
+            "lastScrape": "2026-12-07T15:06:09.012024476Z",
+            "lastScrapeDuration": 0.003186577,
+            "health": "up",
+            "scrapeInterval": "10s",
+            "scrapeTimeout": "10s"
+          },
+          {
+            "discoveredLabels": {
+              "__address__": "host.docker.internal:9100",
+              "__metrics_path__": "/metrics",
+              "__scheme__": "http",
+              "__scrape_interval__": "10s",
+              "__scrape_timeout__": "10s",
+              "environment": "k3d-port-forward",
+              "job": "journalfit-backend"
+            },
+            "labels": {
+              "environment": "k3d-port-forward",
+              "instance": "host.docker.internal:9100",
+              "job": "journalfit-backend"
+            },
+            "scrapePool": "journalfit-backend",
+            "scrapeUrl": "http://host.docker.internal:9100/metrics",
+            "globalUrl": "http://host.docker.internal:9100/metrics",
+            "lastError": "",
+            "lastScrape": "2026-12-07T15:06:09.798763463Z",
+            "lastScrapeDuration": 0.005617388,
+            "health": "up",
+            "scrapeInterval": "10s",
+            "scrapeTimeout": "10s"
+          },
+          {
+            "discoveredLabels": {
+              "__address__": "localhost:9090",
+              "__metrics_path__": "/metrics",
+              "__scheme__": "http",
+              "__scrape_interval__": "10s",
+              "__scrape_timeout__": "10s",
+              "job": "prometheus"
+            },
+            "labels": {
+              "instance": "localhost:9090",
+              "job": "prometheus"
+            },
+            "scrapePool": "prometheus",
+            "scrapeUrl": "http://localhost:9090/metrics",
+            "globalUrl": "http://883522cff5a6:9090/metrics",
+            "lastError": "",
+            "lastScrape": "2026-12-07T15:06:17.633491403Z",
+            "lastScrapeDuration": 0.006342646,
+            "health": "up",
+            "scrapeInterval": "10s",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "droppedTargets": [],
+        "droppedTargetCounts": {
+          "journalfit-backend": 0,
+          "prometheus": 0
+        }
+      }
+    }
+  }
+}
+
+=== sample_1_top_nodes | 2026-12-07T15:06:12+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top nodes
+NAME                    CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+k3d-capstone-agent-0    171m         1%       1179Mi          15%         
+k3d-capstone-server-0   122m         1%       1217Mi          16%         
+
+[exit_code=0]
+
+=== sample_1_top_pods_default | 2026-12-07T15:06:12+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top pods -n default
+NAME                                        CPU(cores)   MEMORY(bytes)   
+garage-0                                    1m           7Mi             
+journalfit-backend-56d98fcd95-9dcrv         5m           48Mi            
+journalfit-backend-56d98fcd95-h8qn4         9m           52Mi            
+journalfit-worker-format-84b64cf74c-zfldx   4m           37Mi            
+journalfit-worker-scope-6f67d5866f-kmzrj    7m           37Mi            
+keycloak-5dd4f5bffd-ls95t                   3m           503Mi           
+
+[exit_code=0]
+
+=== sample_1_top_pods_all | 2026-12-07T15:06:12+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top pods -A
+NAMESPACE     NAME                                               CPU(cores)   MEMORY(bytes)   
+argocd        argocd-application-controller-0                    18m          123Mi           
+argocd        argocd-applicationset-controller-67bf6fd7-bdjvl    1m           20Mi            
+argocd        argocd-dex-server-dd6f48975-ghrt6                  1m           34Mi            
+argocd        argocd-notifications-controller-6c77df89dc-mb2js   1m           18Mi            
+argocd        argocd-redis-7bc765678f-hb8xv                      2m           3Mi             
+argocd        argocd-repo-server-5fb5b49c66-rz6zn                2m           34Mi            
+argocd        argocd-server-769f65d584-cttrh                     1m           22Mi            
+default       garage-0                                           1m           7Mi             
+default       journalfit-backend-56d98fcd95-9dcrv                12m          48Mi            
+default       journalfit-backend-56d98fcd95-h8qn4                16m          50Mi            
+default       journalfit-worker-format-84b64cf74c-zfldx          6m           37Mi            
+default       journalfit-worker-scope-6f67d5866f-kmzrj           5m           36Mi            
+default       keycloak-5dd4f5bffd-ls95t                          149m         504Mi           
+kube-system   coredns-8db54c48d-c6249                            3m           17Mi            
+kube-system   local-path-provisioner-5d9d9885bc-d4l64            1m           10Mi            
+kube-system   metrics-server-786d997795-hsrp4                    7m           26Mi            
+kube-system   svclb-traefik-25be46da-m7tn5                       0m           0Mi             
+kube-system   svclb-traefik-25be46da-prht6                       0m           0Mi             
+kube-system   traefik-9bcdbbd9-4x2dp                             1m           25Mi            
+
+[exit_code=0]
+
+=== sample_1_hpa_description | 2026-12-07T15:06:13+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s describe hpa journalfit-backend -n default
+Name:                                                  journalfit-backend
+Namespace:                                             default
+Labels:                                                app.kubernetes.io/instance=journalfit-backend
+Annotations:                                           <none>
+CreationTimestamp:                                     Mon, 07 Dec 2026 20:40:29 +0700
+Reference:                                             Deployment/journalfit-backend
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  7% (7m) / 70%
+Min replicas:                                          2
+Max replicas:                                          3
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 30 seconds
+  Scale Down:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 30 seconds
+Deployment pods:    2 current / 2 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooFewReplicas    the desired replica count is less than the minimum replica count
+Events:           <none>
+
+[exit_code=0]
+
+=== sample_1_docker_stats | 2026-12-07T15:06:13+00:00 ===
+$ docker stats --no-stream --format '{{json .}}'
+{"BlockIO":"4.96MB / 594kB","CPUPerc":"0.49%","Container":"fe1c67d74f9d77dc1b03721004d8aa234845d776ad1d3aec05988a384dbf9fe0","ID":"fe1c67d74f9d","MemPerc":"0.52%","MemUsage":"39.67MiB / 7.384GiB","Name":"journalfit-worker-scope","NetIO":"2.41MB / 6.8MB","PIDs":"12"}
+{"BlockIO":"176MB / 54MB","CPUPerc":"0.09%","Container":"055e597c36da3523193c87a60f23dc6e8c596b9d76299ce3e9153b119715c964","ID":"055e597c36da","MemPerc":"0.93%","MemUsage":"70.3MiB / 7.384GiB","Name":"capstone-grafana","NetIO":"11.5MB / 412kB","PIDs":"21"}
+{"BlockIO":"83.7MB / 4.24MB","CPUPerc":"0.00%","Container":"883522cff5a687b9feab5d3b4da3fc84fbf882670f3fda38a789d122226e18ab","ID":"883522cff5a6","MemPerc":"0.55%","MemUsage":"41.75MiB / 7.384GiB","Name":"capstone-prometheus","NetIO":"2.88MB / 779kB","PIDs":"15"}
+{"BlockIO":"5.78MB / 7.45MB","CPUPerc":"0.36%","Container":"4ab937e5b734bf39137b078b299dd88111790ec636304ff5899e753be9a2e695","ID":"4ab937e5b734","MemPerc":"0.54%","MemUsage":"40.46MiB / 7.384GiB","Name":"journalfit-app","NetIO":"5.49MB / 9.25MB","PIDs":"12"}
+{"BlockIO":"238kB / 8.54MB","CPUPerc":"0.31%","Container":"6b96c0cd74ee4f843164cbbf1963d764f16f16a2fd94a9af3b1df9fc9650c8b4","ID":"6b96c0cd74ee","MemPerc":"0.40%","MemUsage":"30.5MiB / 7.384GiB","Name":"journalfit-worker-format","NetIO":"2.93MB / 6.88MB","PIDs":"12"}
+{"BlockIO":"41.5MB / 273MB","CPUPerc":"0.24%","Container":"27dcd920b1da8e4b87af2055cf81d79a7cfef68c369c02057f77e1c0325c934a","ID":"27dcd920b1da","MemPerc":"8.41%","MemUsage":"635.8MiB / 7.384GiB","Name":"capstone-keycloak","NetIO":"9.11MB / 7.89MB","PIDs":"61"}
+{"BlockIO":"53.5MB / 224MB","CPUPerc":"12.82%","Container":"68e063eb5b1099d4e0770849fc7e4bd5e700133bf07fe128c1c44b30aa07b8a2","ID":"68e063eb5b10","MemPerc":"1.45%","MemUsage":"109.8MiB / 7.384GiB","Name":"journalfit-postgres","NetIO":"50.4MB / 30.5MB","PIDs":"20"}
+{"BlockIO":"4.73MB / 2.41MB","CPUPerc":"0.08%","Container":"0f09eb8bab538347f2359ff8b5d38955866c4b9f5c1c2f1b2f12627ba080ec52","ID":"0f09eb8bab53","MemPerc":"0.13%","MemUsage":"9.586MiB / 7.384GiB","Name":"journalfit-garage","NetIO":"7.02kB / 2.94kB","PIDs":"16"}
+{"BlockIO":"1.9MB / 0B","CPUPerc":"0.00%","Container":"7e03e1cf9f7dafa5b5c7faa0cb5189f0878bb3e2a6b477762edb4ee240ecde7d","ID":"7e03e1cf9f7d","MemPerc":"0.05%","MemUsage":"3.578MiB / 7.384GiB","Name":"k3d-capstone-tools","NetIO":"4.97kB / 126B","PIDs":"6"}
+{"BlockIO":"22.5MB / 2.4MB","CPUPerc":"0.00%","Container":"2ef3bcc07df36e31b4fdba07b3a02773954df926163871e9aa17240797cb9e49","ID":"2ef3bcc07df3","MemPerc":"0.17%","MemUsage":"12.98MiB / 7.384GiB","Name":"k3d-capstone-serverlb","NetIO":"5.45MB / 5.44MB","PIDs":"23"}
+{"BlockIO":"400MB / 2.8GB","CPUPerc":"9.32%","Container":"78424c30d099e52a27fdd6fdf6458b8bc7521bcbbeb450abed24c3079c6fe62f","ID":"78424c30d099","MemPerc":"15.94%","MemUsage":"1.177GiB / 7.384GiB","Name":"k3d-capstone-agent-0","NetIO":"815MB / 52.4MB","PIDs":"329"}
+{"BlockIO":"431MB / 2.67GB","CPUPerc":"14.91%","Container":"557e5840293d6bf36606a28bfe00f25f9586084a81fb6a9d7dc1be0c16a885f5","ID":"557e5840293d","MemPerc":"16.11%","MemUsage":"1.19GiB / 7.384GiB","Name":"k3d-capstone-server-0","NetIO":"600MB / 93.5MB","PIDs":"326"}
+{"BlockIO":"22.6MB / 82MB","CPUPerc":"0.00%","Container":"65968c742f9d22bc327e17c344417070d7b498e6f12add7823fa1fcf4700eab5","ID":"65968c742f9d","MemPerc":"0.21%","MemUsage":"16.04MiB / 7.384GiB","Name":"capstone-registry","NetIO":"80.9MB / 162MB","PIDs":"12"}
+
+[exit_code=0]
+
+=== sample_1_vm_meminfo | 2026-12-07T15:06:15+00:00 ===
+$ docker exec k3d-capstone-server-0 cat /proc/meminfo
+MemTotal:        7742668 kB
+MemFree:          500824 kB
+MemAvailable:    3303840 kB
+Buffers:          159328 kB
+Cached:          2616568 kB
+SwapCached:        11740 kB
+Active:          2757952 kB
+Inactive:        3626160 kB
+Active(anon):    1042128 kB
+Inactive(anon):  2676300 kB
+Active(file):    1715824 kB
+Inactive(file):   949860 kB
+Unevictable:         124 kB
+Mlocked:               0 kB
+SwapTotal:       2097152 kB
+SwapFree:        1707036 kB
+Dirty:              8612 kB
+Writeback:             0 kB
+AnonPages:       3602852 kB
+Mapped:           890140 kB
+Shmem:            110204 kB
+KReclaimable:     332584 kB
+Slab:             500764 kB
+SReclaimable:     332584 kB
+SUnreclaim:       168180 kB
+KernelStack:       27444 kB
+PageTables:        42944 kB
+SecPageTables:         0 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     5968484 kB
+Committed_AS:   11998044 kB
+VmallocTotal:   34359738367 kB
+VmallocUsed:       58556 kB
+VmallocChunk:          0 kB
+Percpu:            19456 kB
+HardwareCorrupted:     0 kB
+AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+FileHugePages:         0 kB
+FilePmdMapped:         0 kB
+Unaccepted:            0 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:               0 kB
+DirectMap4k:      207872 kB
+DirectMap2M:     7784448 kB
+DirectMap1G:     8388608 kB
+
+[exit_code=0]
+
+=== sample_1_vm_cpu_stat | 2026-12-07T15:06:16+00:00 ===
+$ docker exec k3d-capstone-server-0 cat /proc/stat
+cpu  739610 0 536128 6606938 24597 0 58451 0 0 0
+cpu0 63455 0 49258 537306 2974 0 20204 0 0 0
+cpu1 58121 0 39546 558687 3706 0 10140 0 0 0
+cpu2 64395 0 49982 539330 3400 0 5429 0 0 0
+cpu3 58775 0 39494 561275 1812 0 4518 0 0 0
+cpu4 64782 0 50326 540985 1876 0 2793 0 0 0
+cpu5 57997 0 38733 562867 1662 0 3120 0 0 0
+cpu6 65365 0 50319 540187 2007 0 2238 0 0 0
+cpu7 57814 0 39285 563017 1467 0 2419 0 0 0
+cpu8 65557 0 50150 540528 1731 0 1863 0 0 0
+cpu9 59242 0 38968 561098 1364 0 2121 0 0 0
+cpu10 65902 0 50803 539247 1444 0 1736 0 0 0
+cpu11 58200 0 39261 562406 1147 0 1866 0 0 0
+intr 135920184 0 0 0 0 0 0 0 0 0 6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1813 1 3 24 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ctxt 203354844
+btime 1796649250
+processes 648587
+procs_running 2
+procs_blocked 0
+softirq 31825741 0 1820585 302 7675836 4641 0 1383225 9930168 0 11010984
+
+[exit_code=0]
+
+=== sample_2_top_nodes | 2026-12-07T15:06:36+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top nodes
+NAME                    CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+k3d-capstone-agent-0    308m         2%       1205Mi          15%         
+k3d-capstone-server-0   153m         1%       1219Mi          16%         
+
+[exit_code=0]
+
+=== sample_2_top_pods_default | 2026-12-07T15:06:36+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top pods -n default
+NAME                                        CPU(cores)   MEMORY(bytes)   
+garage-0                                    1m           7Mi             
+journalfit-backend-56d98fcd95-9dcrv         6m           48Mi            
+journalfit-backend-56d98fcd95-h8qn4         16m          50Mi            
+journalfit-worker-format-84b64cf74c-zfldx   5m           37Mi            
+journalfit-worker-scope-6f67d5866f-kmzrj    7m           37Mi            
+keycloak-5dd4f5bffd-ls95t                   380m         523Mi           
+
+[exit_code=0]
+
+=== sample_2_top_pods_all | 2026-12-07T15:06:37+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top pods -A
+NAMESPACE     NAME                                               CPU(cores)   MEMORY(bytes)   
+argocd        argocd-application-controller-0                    19m          123Mi           
+argocd        argocd-applicationset-controller-67bf6fd7-bdjvl    1m           20Mi            
+argocd        argocd-dex-server-dd6f48975-ghrt6                  1m           34Mi            
+argocd        argocd-notifications-controller-6c77df89dc-mb2js   1m           18Mi            
+argocd        argocd-redis-7bc765678f-hb8xv                      3m           3Mi             
+argocd        argocd-repo-server-5fb5b49c66-rz6zn                2m           34Mi            
+argocd        argocd-server-769f65d584-cttrh                     1m           22Mi            
+default       garage-0                                           1m           7Mi             
+default       journalfit-backend-56d98fcd95-9dcrv                6m           48Mi            
+default       journalfit-backend-56d98fcd95-h8qn4                16m          50Mi            
+default       journalfit-worker-format-84b64cf74c-zfldx          5m           37Mi            
+default       journalfit-worker-scope-6f67d5866f-kmzrj           7m           37Mi            
+default       keycloak-5dd4f5bffd-ls95t                          380m         523Mi           
+kube-system   coredns-8db54c48d-c6249                            4m           17Mi            
+kube-system   local-path-provisioner-5d9d9885bc-d4l64            1m           10Mi            
+kube-system   metrics-server-786d997795-hsrp4                    8m           26Mi            
+kube-system   svclb-traefik-25be46da-m7tn5                       0m           0Mi             
+kube-system   svclb-traefik-25be46da-prht6                       0m           0Mi             
+kube-system   traefik-9bcdbbd9-4x2dp                             3m           25Mi            
+
+[exit_code=0]
+
+=== sample_2_hpa_description | 2026-12-07T15:06:37+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s describe hpa journalfit-backend -n default
+Name:                                                  journalfit-backend
+Namespace:                                             default
+Labels:                                                app.kubernetes.io/instance=journalfit-backend
+Annotations:                                           <none>
+CreationTimestamp:                                     Mon, 07 Dec 2026 20:40:29 +0700
+Reference:                                             Deployment/journalfit-backend
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  11% (11m) / 70%
+Min replicas:                                          2
+Max replicas:                                          3
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 30 seconds
+  Scale Down:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 30 seconds
+Deployment pods:    2 current / 2 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooFewReplicas    the desired replica count is less than the minimum replica count
+Events:           <none>
+
+[exit_code=0]
+
+=== sample_2_docker_stats | 2026-12-07T15:06:37+00:00 ===
+$ docker stats --no-stream --format '{{json .}}'
+{"BlockIO":"4.96MB / 594kB","CPUPerc":"0.51%","Container":"fe1c67d74f9d77dc1b03721004d8aa234845d776ad1d3aec05988a384dbf9fe0","ID":"fe1c67d74f9d","MemPerc":"0.52%","MemUsage":"39.66MiB / 7.384GiB","Name":"journalfit-worker-scope","NetIO":"2.42MB / 6.83MB","PIDs":"12"}
+{"BlockIO":"176MB / 54MB","CPUPerc":"0.09%","Container":"055e597c36da3523193c87a60f23dc6e8c596b9d76299ce3e9153b119715c964","ID":"055e597c36da","MemPerc":"0.93%","MemUsage":"70.33MiB / 7.384GiB","Name":"capstone-grafana","NetIO":"11.5MB / 412kB","PIDs":"21"}
+{"BlockIO":"83.7MB / 4.24MB","CPUPerc":"0.00%","Container":"883522cff5a687b9feab5d3b4da3fc84fbf882670f3fda38a789d122226e18ab","ID":"883522cff5a6","MemPerc":"0.56%","MemUsage":"42.39MiB / 7.384GiB","Name":"capstone-prometheus","NetIO":"2.9MB / 782kB","PIDs":"15"}
+{"BlockIO":"5.78MB / 7.45MB","CPUPerc":"0.44%","Container":"4ab937e5b734bf39137b078b299dd88111790ec636304ff5899e753be9a2e695","ID":"4ab937e5b734","MemPerc":"0.53%","MemUsage":"40.43MiB / 7.384GiB","Name":"journalfit-app","NetIO":"5.51MB / 9.3MB","PIDs":"12"}
+{"BlockIO":"238kB / 8.54MB","CPUPerc":"0.44%","Container":"6b96c0cd74ee4f843164cbbf1963d764f16f16a2fd94a9af3b1df9fc9650c8b4","ID":"6b96c0cd74ee","MemPerc":"0.40%","MemUsage":"30.49MiB / 7.384GiB","Name":"journalfit-worker-format","NetIO":"2.94MB / 6.91MB","PIDs":"12"}
+{"BlockIO":"41.5MB / 273MB","CPUPerc":"0.25%","Container":"27dcd920b1da8e4b87af2055cf81d79a7cfef68c369c02057f77e1c0325c934a","ID":"27dcd920b1da","MemPerc":"8.41%","MemUsage":"635.7MiB / 7.384GiB","Name":"capstone-keycloak","NetIO":"9.11MB / 7.89MB","PIDs":"60"}
+{"BlockIO":"53.5MB / 224MB","CPUPerc":"0.63%","Container":"68e063eb5b1099d4e0770849fc7e4bd5e700133bf07fe128c1c44b30aa07b8a2","ID":"68e063eb5b10","MemPerc":"1.45%","MemUsage":"109.8MiB / 7.384GiB","Name":"journalfit-postgres","NetIO":"50.6MB / 30.5MB","PIDs":"20"}
+{"BlockIO":"4.73MB / 2.41MB","CPUPerc":"0.01%","Container":"0f09eb8bab538347f2359ff8b5d38955866c4b9f5c1c2f1b2f12627ba080ec52","ID":"0f09eb8bab53","MemPerc":"0.13%","MemUsage":"9.594MiB / 7.384GiB","Name":"journalfit-garage","NetIO":"7.02kB / 2.94kB","PIDs":"16"}
+{"BlockIO":"1.9MB / 0B","CPUPerc":"0.00%","Container":"7e03e1cf9f7dafa5b5c7faa0cb5189f0878bb3e2a6b477762edb4ee240ecde7d","ID":"7e03e1cf9f7d","MemPerc":"0.05%","MemUsage":"3.578MiB / 7.384GiB","Name":"k3d-capstone-tools","NetIO":"4.97kB / 126B","PIDs":"6"}
+{"BlockIO":"22.5MB / 2.4MB","CPUPerc":"0.00%","Container":"2ef3bcc07df36e31b4fdba07b3a02773954df926163871e9aa17240797cb9e49","ID":"2ef3bcc07df3","MemPerc":"0.17%","MemUsage":"12.98MiB / 7.384GiB","Name":"k3d-capstone-serverlb","NetIO":"5.64MB / 5.62MB","PIDs":"23"}
+{"BlockIO":"400MB / 2.8GB","CPUPerc":"8.00%","Container":"78424c30d099e52a27fdd6fdf6458b8bc7521bcbbeb450abed24c3079c6fe62f","ID":"78424c30d099","MemPerc":"15.96%","MemUsage":"1.178GiB / 7.384GiB","Name":"k3d-capstone-agent-0","NetIO":"815MB / 52.5MB","PIDs":"328"}
+{"BlockIO":"432MB / 2.67GB","CPUPerc":"11.98%","Container":"557e5840293d6bf36606a28bfe00f25f9586084a81fb6a9d7dc1be0c16a885f5","ID":"557e5840293d","MemPerc":"16.11%","MemUsage":"1.19GiB / 7.384GiB","Name":"k3d-capstone-server-0","NetIO":"600MB / 93.9MB","PIDs":"326"}
+{"BlockIO":"22.6MB / 82MB","CPUPerc":"0.02%","Container":"65968c742f9d22bc327e17c344417070d7b498e6f12add7823fa1fcf4700eab5","ID":"65968c742f9d","MemPerc":"0.21%","MemUsage":"16.04MiB / 7.384GiB","Name":"capstone-registry","NetIO":"80.9MB / 162MB","PIDs":"12"}
+
+[exit_code=0]
+
+=== sample_2_vm_meminfo | 2026-12-07T15:06:40+00:00 ===
+$ docker exec k3d-capstone-server-0 cat /proc/meminfo
+MemTotal:        7742668 kB
+MemFree:          662376 kB
+MemAvailable:    3466248 kB
+Buffers:          159804 kB
+Cached:          2617344 kB
+SwapCached:        11740 kB
+Active:          2758948 kB
+Inactive:        3463052 kB
+Active(anon):    1042192 kB
+Inactive(anon):  2513268 kB
+Active(file):    1716756 kB
+Inactive(file):   949784 kB
+Unevictable:         124 kB
+Mlocked:               0 kB
+SwapTotal:       2097152 kB
+SwapFree:        1707036 kB
+Dirty:              8428 kB
+Writeback:             0 kB
+AnonPages:       3439636 kB
+Mapped:           871392 kB
+Shmem:            110184 kB
+KReclaimable:     332584 kB
+Slab:             500696 kB
+SReclaimable:     332584 kB
+SUnreclaim:       168112 kB
+KernelStack:       27384 kB
+PageTables:        42452 kB
+SecPageTables:         0 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     5968484 kB
+Committed_AS:   11835656 kB
+VmallocTotal:   34359738367 kB
+VmallocUsed:       58396 kB
+VmallocChunk:          0 kB
+Percpu:            19456 kB
+HardwareCorrupted:     0 kB
+AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+FileHugePages:         0 kB
+FilePmdMapped:         0 kB
+Unaccepted:            0 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:               0 kB
+DirectMap4k:      207872 kB
+DirectMap2M:     7784448 kB
+DirectMap1G:     8388608 kB
+
+[exit_code=0]
+
+=== sample_2_vm_cpu_stat | 2026-12-07T15:06:40+00:00 ===
+$ docker exec k3d-capstone-server-0 cat /proc/stat
+cpu  742270 0 538212 6628533 24613 0 58609 0 0 0
+cpu0 63702 0 49465 539027 2976 0 20263 0 0 0
+cpu1 58335 0 39684 560540 3709 0 10161 0 0 0
+cpu2 64655 0 50182 541074 3402 0 5442 0 0 0
+cpu3 58978 0 39646 563124 1812 0 4527 0 0 0
+cpu4 65006 0 50509 542763 1878 0 2800 0 0 0
+cpu5 58175 0 38883 564733 1665 0 3130 0 0 0
+cpu6 65597 0 50510 541947 2009 0 2242 0 0 0
+cpu7 57993 0 39450 564870 1468 0 2426 0 0 0
+cpu8 65798 0 50338 542289 1732 0 1870 0 0 0
+cpu9 59454 0 39114 562938 1364 0 2130 0 0 0
+cpu10 66134 0 50993 541014 1445 0 1742 0 0 0
+cpu11 58438 0 39434 564207 1148 0 1871 0 0 0
+intr 136413467 0 0 0 0 0 0 0 0 0 6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1813 1 3 24 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ctxt 204077696
+btime 1796649248
+processes 650797
+procs_running 21
+procs_blocked 0
+softirq 31931841 0 1827309 303 7697495 4641 0 1385277 9966902 0 11049914
+
+[exit_code=0]
+
+=== sample_3_top_nodes | 2026-12-07T15:07:01+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top nodes
+NAME                    CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+k3d-capstone-agent-0    119m         0%       1206Mi          15%         
+k3d-capstone-server-0   185m         1%       1219Mi          16%         
+
+[exit_code=0]
+
+=== sample_3_top_pods_default | 2026-12-07T15:07:01+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top pods -n default
+NAME                                        CPU(cores)   MEMORY(bytes)   
+garage-0                                    1m           7Mi             
+journalfit-backend-56d98fcd95-9dcrv         6m           48Mi            
+journalfit-backend-56d98fcd95-h8qn4         18m          52Mi            
+journalfit-worker-format-84b64cf74c-zfldx   6m           37Mi            
+journalfit-worker-scope-6f67d5866f-kmzrj    7m           36Mi            
+keycloak-5dd4f5bffd-ls95t                   8m           523Mi           
+
+[exit_code=0]
+
+=== sample_3_top_pods_all | 2026-12-07T15:07:01+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top pods -A
+NAMESPACE     NAME                                               CPU(cores)   MEMORY(bytes)   
+argocd        argocd-application-controller-0                    26m          123Mi           
+argocd        argocd-applicationset-controller-67bf6fd7-bdjvl    1m           20Mi            
+argocd        argocd-dex-server-dd6f48975-ghrt6                  1m           34Mi            
+argocd        argocd-notifications-controller-6c77df89dc-mb2js   1m           18Mi            
+argocd        argocd-redis-7bc765678f-hb8xv                      3m           3Mi             
+argocd        argocd-repo-server-5fb5b49c66-rz6zn                2m           35Mi            
+argocd        argocd-server-769f65d584-cttrh                     3m           22Mi            
+default       garage-0                                           1m           7Mi             
+default       journalfit-backend-56d98fcd95-9dcrv                6m           48Mi            
+default       journalfit-backend-56d98fcd95-h8qn4                18m          52Mi            
+default       journalfit-worker-format-84b64cf74c-zfldx          6m           37Mi            
+default       journalfit-worker-scope-6f67d5866f-kmzrj           7m           36Mi            
+default       keycloak-5dd4f5bffd-ls95t                          8m           523Mi           
+kube-system   coredns-8db54c48d-c6249                            4m           17Mi            
+kube-system   local-path-provisioner-5d9d9885bc-d4l64            1m           10Mi            
+kube-system   metrics-server-786d997795-hsrp4                    10m          26Mi            
+kube-system   svclb-traefik-25be46da-m7tn5                       0m           0Mi             
+kube-system   svclb-traefik-25be46da-prht6                       0m           0Mi             
+kube-system   traefik-9bcdbbd9-4x2dp                             3m           25Mi            
+
+[exit_code=0]
+
+=== sample_3_hpa_description | 2026-12-07T15:07:01+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s describe hpa journalfit-backend -n default
+Name:                                                  journalfit-backend
+Namespace:                                             default
+Labels:                                                app.kubernetes.io/instance=journalfit-backend
+Annotations:                                           <none>
+CreationTimestamp:                                     Mon, 07 Dec 2026 20:40:29 +0700
+Reference:                                             Deployment/journalfit-backend
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  12% (12m) / 70%
+Min replicas:                                          2
+Max replicas:                                          3
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 30 seconds
+  Scale Down:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 30 seconds
+Deployment pods:    2 current / 2 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooFewReplicas    the desired replica count is less than the minimum replica count
+Events:           <none>
+
+[exit_code=0]
+
+=== sample_3_docker_stats | 2026-12-07T15:07:02+00:00 ===
+$ docker stats --no-stream --format '{{json .}}'
+{"BlockIO":"4.96MB / 594kB","CPUPerc":"0.47%","Container":"fe1c67d74f9d77dc1b03721004d8aa234845d776ad1d3aec05988a384dbf9fe0","ID":"fe1c67d74f9d","MemPerc":"0.52%","MemUsage":"39.68MiB / 7.384GiB","Name":"journalfit-worker-scope","NetIO":"2.43MB / 6.87MB","PIDs":"12"}
+{"BlockIO":"176MB / 54MB","CPUPerc":"0.10%","Container":"055e597c36da3523193c87a60f23dc6e8c596b9d76299ce3e9153b119715c964","ID":"055e597c36da","MemPerc":"0.93%","MemUsage":"70.34MiB / 7.384GiB","Name":"capstone-grafana","NetIO":"11.5MB / 412kB","PIDs":"21"}
+{"BlockIO":"83.7MB / 4.26MB","CPUPerc":"0.04%","Container":"883522cff5a687b9feab5d3b4da3fc84fbf882670f3fda38a789d122226e18ab","ID":"883522cff5a6","MemPerc":"0.56%","MemUsage":"42.39MiB / 7.384GiB","Name":"capstone-prometheus","NetIO":"2.91MB / 785kB","PIDs":"15"}
+{"BlockIO":"5.78MB / 7.45MB","CPUPerc":"0.36%","Container":"4ab937e5b734bf39137b078b299dd88111790ec636304ff5899e753be9a2e695","ID":"4ab937e5b734","MemPerc":"0.53%","MemUsage":"40.44MiB / 7.384GiB","Name":"journalfit-app","NetIO":"5.55MB / 9.35MB","PIDs":"12"}
+{"BlockIO":"238kB / 8.54MB","CPUPerc":"0.38%","Container":"6b96c0cd74ee4f843164cbbf1963d764f16f16a2fd94a9af3b1df9fc9650c8b4","ID":"6b96c0cd74ee","MemPerc":"0.40%","MemUsage":"30.51MiB / 7.384GiB","Name":"journalfit-worker-format","NetIO":"2.95MB / 6.93MB","PIDs":"12"}
+{"BlockIO":"41.5MB / 273MB","CPUPerc":"0.22%","Container":"27dcd920b1da8e4b87af2055cf81d79a7cfef68c369c02057f77e1c0325c934a","ID":"27dcd920b1da","MemPerc":"8.41%","MemUsage":"635.8MiB / 7.384GiB","Name":"capstone-keycloak","NetIO":"9.11MB / 7.89MB","PIDs":"61"}
+{"BlockIO":"53.5MB / 224MB","CPUPerc":"0.27%","Container":"68e063eb5b1099d4e0770849fc7e4bd5e700133bf07fe128c1c44b30aa07b8a2","ID":"68e063eb5b10","MemPerc":"1.45%","MemUsage":"109.8MiB / 7.384GiB","Name":"journalfit-postgres","NetIO":"50.8MB / 30.6MB","PIDs":"20"}
+{"BlockIO":"4.73MB / 2.41MB","CPUPerc":"0.01%","Container":"0f09eb8bab538347f2359ff8b5d38955866c4b9f5c1c2f1b2f12627ba080ec52","ID":"0f09eb8bab53","MemPerc":"0.13%","MemUsage":"9.602MiB / 7.384GiB","Name":"journalfit-garage","NetIO":"7.02kB / 2.94kB","PIDs":"16"}
+{"BlockIO":"1.9MB / 0B","CPUPerc":"0.00%","Container":"7e03e1cf9f7dafa5b5c7faa0cb5189f0878bb3e2a6b477762edb4ee240ecde7d","ID":"7e03e1cf9f7d","MemPerc":"0.05%","MemUsage":"3.578MiB / 7.384GiB","Name":"k3d-capstone-tools","NetIO":"4.97kB / 126B","PIDs":"6"}
+{"BlockIO":"22.5MB / 2.4MB","CPUPerc":"0.00%","Container":"2ef3bcc07df36e31b4fdba07b3a02773954df926163871e9aa17240797cb9e49","ID":"2ef3bcc07df3","MemPerc":"0.17%","MemUsage":"12.98MiB / 7.384GiB","Name":"k3d-capstone-serverlb","NetIO":"5.82MB / 5.8MB","PIDs":"23"}
+{"BlockIO":"400MB / 2.8GB","CPUPerc":"5.04%","Container":"78424c30d099e52a27fdd6fdf6458b8bc7521bcbbeb450abed24c3079c6fe62f","ID":"78424c30d099","MemPerc":"16.01%","MemUsage":"1.182GiB / 7.384GiB","Name":"k3d-capstone-agent-0","NetIO":"815MB / 52.6MB","PIDs":"328"}
+{"BlockIO":"432MB / 2.67GB","CPUPerc":"14.00%","Container":"557e5840293d6bf36606a28bfe00f25f9586084a81fb6a9d7dc1be0c16a885f5","ID":"557e5840293d","MemPerc":"16.13%","MemUsage":"1.191GiB / 7.384GiB","Name":"k3d-capstone-server-0","NetIO":"600MB / 94.2MB","PIDs":"326"}
+{"BlockIO":"22.6MB / 82MB","CPUPerc":"0.00%","Container":"65968c742f9d22bc327e17c344417070d7b498e6f12add7823fa1fcf4700eab5","ID":"65968c742f9d","MemPerc":"0.21%","MemUsage":"16.04MiB / 7.384GiB","Name":"capstone-registry","NetIO":"80.9MB / 162MB","PIDs":"12"}
+
+[exit_code=0]
+
+=== sample_3_vm_meminfo | 2026-12-07T15:07:04+00:00 ===
+$ docker exec k3d-capstone-server-0 cat /proc/meminfo
+MemTotal:        7742668 kB
+MemFree:          483424 kB
+MemAvailable:    3291064 kB
+Buffers:          160176 kB
+Cached:          2620352 kB
+SwapCached:        11736 kB
+Active:          2759752 kB
+Inactive:        3635584 kB
+Active(anon):    1042160 kB
+Inactive(anon):  2682852 kB
+Active(file):    1717592 kB
+Inactive(file):   952732 kB
+Unevictable:         124 kB
+Mlocked:               0 kB
+SwapTotal:       2097152 kB
+SwapFree:        1707036 kB
+Dirty:              9760 kB
+Writeback:             0 kB
+AnonPages:       3609444 kB
+Mapped:           890376 kB
+Shmem:            110200 kB
+KReclaimable:     332568 kB
+Slab:             500632 kB
+SReclaimable:     332568 kB
+SUnreclaim:       168064 kB
+KernelStack:       27420 kB
+PageTables:        43140 kB
+SecPageTables:         0 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     5968484 kB
+Committed_AS:   11998900 kB
+VmallocTotal:   34359738367 kB
+VmallocUsed:       58604 kB
+VmallocChunk:          0 kB
+Percpu:            19648 kB
+HardwareCorrupted:     0 kB
+AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+FileHugePages:         0 kB
+FilePmdMapped:         0 kB
+Unaccepted:            0 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:               0 kB
+DirectMap4k:      207872 kB
+DirectMap2M:     7784448 kB
+DirectMap1G:     8388608 kB
+
+[exit_code=0]
+
+=== sample_3_vm_cpu_stat | 2026-12-07T15:07:04+00:00 ===
+$ docker exec k3d-capstone-server-0 cat /proc/stat
+cpu  744736 0 539933 6650221 24636 0 58752 0 0 0
+cpu0 63912 0 49616 540797 2980 0 20308 0 0 0
+cpu1 58524 0 39812 562392 3712 0 10178 0 0 0
+cpu2 64873 0 50358 542829 3405 0 5460 0 0 0
+cpu3 59158 0 39767 564990 1813 0 4540 0 0 0
+cpu4 65216 0 50668 544533 1880 0 2807 0 0 0
+cpu5 58343 0 39004 566606 1669 0 3139 0 0 0
+cpu6 65830 0 50667 543717 2009 0 2248 0 0 0
+cpu7 58164 0 39583 566732 1469 0 2435 0 0 0
+cpu8 66016 0 50512 544050 1734 0 1873 0 0 0
+cpu9 59685 0 39220 564761 1367 0 2134 0 0 0
+cpu10 66371 0 51163 542772 1445 0 1749 0 0 0
+cpu11 58641 0 39558 566038 1148 0 1876 0 0 0
+intr 136863850 0 0 0 0 0 0 0 0 0 6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1813 1 3 24 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ctxt 204730496
+btime 1796649248
+processes 652766
+procs_running 4
+procs_blocked 0
+softirq 32029067 0 1833761 305 7717770 4641 0 1387241 10000085 0 11085264
+
+[exit_code=0]
+
+=== sample_4_top_nodes | 2026-12-07T15:07:25+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top nodes
+NAME                    CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+k3d-capstone-agent-0    103m         0%       1209Mi          15%         
+k3d-capstone-server-0   171m         1%       1220Mi          16%         
+
+[exit_code=0]
+
+=== sample_4_top_pods_default | 2026-12-07T15:07:25+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top pods -n default
+NAME                                        CPU(cores)   MEMORY(bytes)   
+garage-0                                    3m           7Mi             
+journalfit-backend-56d98fcd95-9dcrv         5m           48Mi            
+journalfit-backend-56d98fcd95-h8qn4         5m           52Mi            
+journalfit-worker-format-84b64cf74c-zfldx   5m           37Mi            
+journalfit-worker-scope-6f67d5866f-kmzrj    5m           36Mi            
+keycloak-5dd4f5bffd-ls95t                   5m           523Mi           
+
+[exit_code=0]
+
+=== sample_4_top_pods_all | 2026-12-07T15:07:25+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top pods -A
+NAMESPACE     NAME                                               CPU(cores)   MEMORY(bytes)   
+argocd        argocd-application-controller-0                    13m          126Mi           
+argocd        argocd-applicationset-controller-67bf6fd7-bdjvl    1m           20Mi            
+argocd        argocd-dex-server-dd6f48975-ghrt6                  1m           34Mi            
+argocd        argocd-notifications-controller-6c77df89dc-mb2js   1m           18Mi            
+argocd        argocd-redis-7bc765678f-hb8xv                      2m           3Mi             
+argocd        argocd-repo-server-5fb5b49c66-rz6zn                1m           35Mi            
+argocd        argocd-server-769f65d584-cttrh                     3m           22Mi            
+default       garage-0                                           3m           7Mi             
+default       journalfit-backend-56d98fcd95-9dcrv                5m           48Mi            
+default       journalfit-backend-56d98fcd95-h8qn4                5m           52Mi            
+default       journalfit-worker-format-84b64cf74c-zfldx          5m           37Mi            
+default       journalfit-worker-scope-6f67d5866f-kmzrj           5m           36Mi            
+default       keycloak-5dd4f5bffd-ls95t                          5m           523Mi           
+kube-system   coredns-8db54c48d-c6249                            5m           17Mi            
+kube-system   local-path-provisioner-5d9d9885bc-d4l64            1m           10Mi            
+kube-system   metrics-server-786d997795-hsrp4                    7m           26Mi            
+kube-system   svclb-traefik-25be46da-m7tn5                       0m           0Mi             
+kube-system   svclb-traefik-25be46da-prht6                       0m           0Mi             
+kube-system   traefik-9bcdbbd9-4x2dp                             1m           25Mi            
+
+[exit_code=0]
+
+=== sample_4_hpa_description | 2026-12-07T15:07:26+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s describe hpa journalfit-backend -n default
+Name:                                                  journalfit-backend
+Namespace:                                             default
+Labels:                                                app.kubernetes.io/instance=journalfit-backend
+Annotations:                                           <none>
+CreationTimestamp:                                     Mon, 07 Dec 2026 20:40:29 +0700
+Reference:                                             Deployment/journalfit-backend
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  5% (5m) / 70%
+Min replicas:                                          2
+Max replicas:                                          3
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 30 seconds
+  Scale Down:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 30 seconds
+Deployment pods:    2 current / 2 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooFewReplicas    the desired replica count is less than the minimum replica count
+Events:           <none>
+
+[exit_code=0]
+
+=== sample_4_docker_stats | 2026-12-07T15:07:26+00:00 ===
+$ docker stats --no-stream --format '{{json .}}'
+{"BlockIO":"4.96MB / 594kB","CPUPerc":"0.43%","Container":"fe1c67d74f9d77dc1b03721004d8aa234845d776ad1d3aec05988a384dbf9fe0","ID":"fe1c67d74f9d","MemPerc":"0.52%","MemUsage":"39.65MiB / 7.384GiB","Name":"journalfit-worker-scope","NetIO":"2.44MB / 6.89MB","PIDs":"12"}
+{"BlockIO":"176MB / 54MB","CPUPerc":"0.11%","Container":"055e597c36da3523193c87a60f23dc6e8c596b9d76299ce3e9153b119715c964","ID":"055e597c36da","MemPerc":"0.93%","MemUsage":"70.36MiB / 7.384GiB","Name":"capstone-grafana","NetIO":"11.5MB / 412kB","PIDs":"21"}
+{"BlockIO":"83.7MB / 4.26MB","CPUPerc":"0.63%","Container":"883522cff5a687b9feab5d3b4da3fc84fbf882670f3fda38a789d122226e18ab","ID":"883522cff5a6","MemPerc":"0.56%","MemUsage":"42.45MiB / 7.384GiB","Name":"capstone-prometheus","NetIO":"2.92MB / 789kB","PIDs":"15"}
+{"BlockIO":"5.78MB / 7.45MB","CPUPerc":"0.59%","Container":"4ab937e5b734bf39137b078b299dd88111790ec636304ff5899e753be9a2e695","ID":"4ab937e5b734","MemPerc":"0.54%","MemUsage":"40.49MiB / 7.384GiB","Name":"journalfit-app","NetIO":"5.58MB / 9.41MB","PIDs":"12"}
+{"BlockIO":"238kB / 8.54MB","CPUPerc":"0.47%","Container":"6b96c0cd74ee4f843164cbbf1963d764f16f16a2fd94a9af3b1df9fc9650c8b4","ID":"6b96c0cd74ee","MemPerc":"0.40%","MemUsage":"30.48MiB / 7.384GiB","Name":"journalfit-worker-format","NetIO":"2.96MB / 6.95MB","PIDs":"12"}
+{"BlockIO":"41.6MB / 273MB","CPUPerc":"0.17%","Container":"27dcd920b1da8e4b87af2055cf81d79a7cfef68c369c02057f77e1c0325c934a","ID":"27dcd920b1da","MemPerc":"8.41%","MemUsage":"635.9MiB / 7.384GiB","Name":"capstone-keycloak","NetIO":"9.25MB / 8.09MB","PIDs":"61"}
+{"BlockIO":"53.5MB / 225MB","CPUPerc":"0.58%","Container":"68e063eb5b1099d4e0770849fc7e4bd5e700133bf07fe128c1c44b30aa07b8a2","ID":"68e063eb5b10","MemPerc":"1.45%","MemUsage":"109.8MiB / 7.384GiB","Name":"journalfit-postgres","NetIO":"51.1MB / 30.8MB","PIDs":"20"}
+{"BlockIO":"4.73MB / 2.41MB","CPUPerc":"0.01%","Container":"0f09eb8bab538347f2359ff8b5d38955866c4b9f5c1c2f1b2f12627ba080ec52","ID":"0f09eb8bab53","MemPerc":"0.13%","MemUsage":"9.602MiB / 7.384GiB","Name":"journalfit-garage","NetIO":"7.02kB / 2.94kB","PIDs":"16"}
+{"BlockIO":"1.9MB / 0B","CPUPerc":"0.00%","Container":"7e03e1cf9f7dafa5b5c7faa0cb5189f0878bb3e2a6b477762edb4ee240ecde7d","ID":"7e03e1cf9f7d","MemPerc":"0.05%","MemUsage":"3.578MiB / 7.384GiB","Name":"k3d-capstone-tools","NetIO":"4.97kB / 126B","PIDs":"6"}
+{"BlockIO":"22.5MB / 2.4MB","CPUPerc":"0.00%","Container":"2ef3bcc07df36e31b4fdba07b3a02773954df926163871e9aa17240797cb9e49","ID":"2ef3bcc07df3","MemPerc":"0.17%","MemUsage":"12.98MiB / 7.384GiB","Name":"k3d-capstone-serverlb","NetIO":"6MB / 5.98MB","PIDs":"23"}
+{"BlockIO":"400MB / 2.8GB","CPUPerc":"9.29%","Container":"78424c30d099e52a27fdd6fdf6458b8bc7521bcbbeb450abed24c3079c6fe62f","ID":"78424c30d099","MemPerc":"16.00%","MemUsage":"1.182GiB / 7.384GiB","Name":"k3d-capstone-agent-0","NetIO":"816MB / 52.8MB","PIDs":"327"}
+{"BlockIO":"432MB / 2.67GB","CPUPerc":"15.85%","Container":"557e5840293d6bf36606a28bfe00f25f9586084a81fb6a9d7dc1be0c16a885f5","ID":"557e5840293d","MemPerc":"16.14%","MemUsage":"1.192GiB / 7.384GiB","Name":"k3d-capstone-server-0","NetIO":"600MB / 94.6MB","PIDs":"326"}
+{"BlockIO":"22.6MB / 82MB","CPUPerc":"0.05%","Container":"65968c742f9d22bc327e17c344417070d7b498e6f12add7823fa1fcf4700eab5","ID":"65968c742f9d","MemPerc":"0.21%","MemUsage":"16.04MiB / 7.384GiB","Name":"capstone-registry","NetIO":"80.9MB / 162MB","PIDs":"12"}
+
+[exit_code=0]
+
+=== sample_4_vm_meminfo | 2026-12-07T15:07:28+00:00 ===
+$ docker exec k3d-capstone-server-0 cat /proc/meminfo
+MemTotal:        7742668 kB
+MemFree:          487940 kB
+MemAvailable:    3295720 kB
+Buffers:          160644 kB
+Cached:          2620056 kB
+SwapCached:        11760 kB
+Active:          2760076 kB
+Inactive:        3637208 kB
+Active(anon):    1042140 kB
+Inactive(anon):  2684680 kB
+Active(file):    1717936 kB
+Inactive(file):   952528 kB
+Unevictable:         124 kB
+Mlocked:               0 kB
+SwapTotal:       2097152 kB
+SwapFree:        1707036 kB
+Dirty:              8856 kB
+Writeback:             0 kB
+AnonPages:       3611364 kB
+Mapped:           889988 kB
+Shmem:            110220 kB
+KReclaimable:     332568 kB
+Slab:             500648 kB
+SReclaimable:     332568 kB
+SUnreclaim:       168080 kB
+KernelStack:       27264 kB
+PageTables:        42664 kB
+SecPageTables:         0 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     5968484 kB
+Committed_AS:   11997140 kB
+VmallocTotal:   34359738367 kB
+VmallocUsed:       58396 kB
+VmallocChunk:          0 kB
+Percpu:            19648 kB
+HardwareCorrupted:     0 kB
+AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+FileHugePages:         0 kB
+FilePmdMapped:         0 kB
+Unaccepted:            0 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:               0 kB
+DirectMap4k:      207872 kB
+DirectMap2M:     7784448 kB
+DirectMap1G:     8388608 kB
+
+[exit_code=0]
+
+=== sample_4_vm_cpu_stat | 2026-12-07T15:07:28+00:00 ===
+$ docker exec k3d-capstone-server-0 cat /proc/stat
+cpu  747752 0 541901 6671526 24652 0 58981 0 0 0
+cpu0 64170 0 49789 542526 2984 0 20382 0 0 0
+cpu1 58740 0 39954 564233 3713 0 10220 0 0 0
+cpu2 65112 0 50540 544591 3408 0 5484 0 0 0
+cpu3 59420 0 39913 566790 1813 0 4555 0 0 0
+cpu4 65503 0 50857 546237 1881 0 2820 0 0 0
+cpu5 58580 0 39126 568436 1669 0 3156 0 0 0
+cpu6 66100 0 50869 545430 2013 0 2256 0 0 0
+cpu7 58392 0 39731 568549 1470 0 2442 0 0 0
+cpu8 66314 0 50701 545766 1735 0 1878 0 0 0
+cpu9 59894 0 39384 566578 1367 0 2144 0 0 0
+cpu10 66648 0 51330 544508 1446 0 1753 0 0 0
+cpu11 58874 0 39702 567876 1148 0 1886 0 0 0
+intr 137346816 0 0 0 0 0 0 0 0 0 6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1813 1 3 24 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ctxt 205457683
+btime 1796649251
+processes 654930
+procs_running 2
+procs_blocked 0
+softirq 32139314 0 1840609 307 7742945 4641 0 1389307 10036317 0 11125188
+
+[exit_code=0]
+
+=== sample_5_top_nodes | 2026-12-07T15:07:49+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top nodes
+NAME                    CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+k3d-capstone-agent-0    88m          0%       1209Mi          15%         
+k3d-capstone-server-0   177m         1%       1220Mi          16%         
+
+[exit_code=0]
+
+=== sample_5_top_pods_default | 2026-12-07T15:07:49+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top pods -n default
+NAME                                        CPU(cores)   MEMORY(bytes)   
+garage-0                                    1m           8Mi             
+journalfit-backend-56d98fcd95-9dcrv         7m           48Mi            
+journalfit-backend-56d98fcd95-h8qn4         5m           52Mi            
+journalfit-worker-format-84b64cf74c-zfldx   6m           37Mi            
+journalfit-worker-scope-6f67d5866f-kmzrj    6m           36Mi            
+keycloak-5dd4f5bffd-ls95t                   4m           523Mi           
+
+[exit_code=0]
+
+=== sample_5_top_pods_all | 2026-12-07T15:07:49+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s top pods -A
+NAMESPACE     NAME                                               CPU(cores)   MEMORY(bytes)   
+argocd        argocd-application-controller-0                    13m          126Mi           
+argocd        argocd-applicationset-controller-67bf6fd7-bdjvl    2m           20Mi            
+argocd        argocd-dex-server-dd6f48975-ghrt6                  1m           34Mi            
+argocd        argocd-notifications-controller-6c77df89dc-mb2js   1m           18Mi            
+argocd        argocd-redis-7bc765678f-hb8xv                      2m           3Mi             
+argocd        argocd-repo-server-5fb5b49c66-rz6zn                2m           35Mi            
+argocd        argocd-server-769f65d584-cttrh                     1m           22Mi            
+default       garage-0                                           1m           8Mi             
+default       journalfit-backend-56d98fcd95-9dcrv                7m           48Mi            
+default       journalfit-backend-56d98fcd95-h8qn4                5m           52Mi            
+default       journalfit-worker-format-84b64cf74c-zfldx          6m           37Mi            
+default       journalfit-worker-scope-6f67d5866f-kmzrj           6m           36Mi            
+default       keycloak-5dd4f5bffd-ls95t                          4m           523Mi           
+kube-system   coredns-8db54c48d-c6249                            3m           17Mi            
+kube-system   local-path-provisioner-5d9d9885bc-d4l64            2m           10Mi            
+kube-system   metrics-server-786d997795-hsrp4                    9m           26Mi            
+kube-system   svclb-traefik-25be46da-m7tn5                       0m           0Mi             
+kube-system   svclb-traefik-25be46da-prht6                       0m           0Mi             
+kube-system   traefik-9bcdbbd9-4x2dp                             1m           25Mi            
+
+[exit_code=0]
+
+=== sample_5_hpa_description | 2026-12-07T15:07:50+00:00 ===
+$ kubectl --context k3d-capstone --request-timeout=15s describe hpa journalfit-backend -n default
+Name:                                                  journalfit-backend
+Namespace:                                             default
+Labels:                                                app.kubernetes.io/instance=journalfit-backend
+Annotations:                                           <none>
+CreationTimestamp:                                     Mon, 07 Dec 2026 20:40:29 +0700
+Reference:                                             Deployment/journalfit-backend
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  6% (6m) / 70%
+Min replicas:                                          2
+Max replicas:                                          3
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 30 seconds
+  Scale Down:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 30 seconds
+Deployment pods:    2 current / 2 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooFewReplicas    the desired replica count is less than the minimum replica count
+Events:           <none>
+
+[exit_code=0]
+
+=== sample_5_docker_stats | 2026-12-07T15:07:50+00:00 ===
+$ docker stats --no-stream --format '{{json .}}'
+{"BlockIO":"4.96MB / 594kB","CPUPerc":"0.77%","Container":"fe1c67d74f9d77dc1b03721004d8aa234845d776ad1d3aec05988a384dbf9fe0","ID":"fe1c67d74f9d","MemPerc":"0.52%","MemUsage":"39.65MiB / 7.384GiB","Name":"journalfit-worker-scope","NetIO":"2.45MB / 6.92MB","PIDs":"12"}
+{"BlockIO":"176MB / 54MB","CPUPerc":"0.11%","Container":"055e597c36da3523193c87a60f23dc6e8c596b9d76299ce3e9153b119715c964","ID":"055e597c36da","MemPerc":"0.93%","MemUsage":"70.36MiB / 7.384GiB","Name":"capstone-grafana","NetIO":"11.5MB / 412kB","PIDs":"21"}
+{"BlockIO":"83.7MB / 4.28MB","CPUPerc":"0.34%","Container":"883522cff5a687b9feab5d3b4da3fc84fbf882670f3fda38a789d122226e18ab","ID":"883522cff5a6","MemPerc":"0.56%","MemUsage":"42.46MiB / 7.384GiB","Name":"capstone-prometheus","NetIO":"2.94MB / 793kB","PIDs":"15"}
+{"BlockIO":"5.78MB / 7.45MB","CPUPerc":"0.95%","Container":"4ab937e5b734bf39137b078b299dd88111790ec636304ff5899e753be9a2e695","ID":"4ab937e5b734","MemPerc":"0.53%","MemUsage":"40.43MiB / 7.384GiB","Name":"journalfit-app","NetIO":"5.61MB / 9.46MB","PIDs":"12"}
+{"BlockIO":"238kB / 8.54MB","CPUPerc":"0.46%","Container":"6b96c0cd74ee4f843164cbbf1963d764f16f16a2fd94a9af3b1df9fc9650c8b4","ID":"6b96c0cd74ee","MemPerc":"0.40%","MemUsage":"30.48MiB / 7.384GiB","Name":"journalfit-worker-format","NetIO":"2.96MB / 6.97MB","PIDs":"12"}
+{"BlockIO":"41.6MB / 273MB","CPUPerc":"0.18%","Container":"27dcd920b1da8e4b87af2055cf81d79a7cfef68c369c02057f77e1c0325c934a","ID":"27dcd920b1da","MemPerc":"8.41%","MemUsage":"635.9MiB / 7.384GiB","Name":"capstone-keycloak","NetIO":"9.25MB / 8.09MB","PIDs":"61"}
+{"BlockIO":"53.5MB / 225MB","CPUPerc":"1.40%","Container":"68e063eb5b1099d4e0770849fc7e4bd5e700133bf07fe128c1c44b30aa07b8a2","ID":"68e063eb5b10","MemPerc":"1.45%","MemUsage":"109.9MiB / 7.384GiB","Name":"journalfit-postgres","NetIO":"51.2MB / 30.9MB","PIDs":"20"}
+{"BlockIO":"4.73MB / 2.41MB","CPUPerc":"0.01%","Container":"0f09eb8bab538347f2359ff8b5d38955866c4b9f5c1c2f1b2f12627ba080ec52","ID":"0f09eb8bab53","MemPerc":"0.13%","MemUsage":"9.602MiB / 7.384GiB","Name":"journalfit-garage","NetIO":"7.02kB / 2.94kB","PIDs":"16"}
+{"BlockIO":"1.9MB / 0B","CPUPerc":"0.00%","Container":"7e03e1cf9f7dafa5b5c7faa0cb5189f0878bb3e2a6b477762edb4ee240ecde7d","ID":"7e03e1cf9f7d","MemPerc":"0.05%","MemUsage":"3.578MiB / 7.384GiB","Name":"k3d-capstone-tools","NetIO":"4.97kB / 126B","PIDs":"6"}
+{"BlockIO":"22.5MB / 2.4MB","CPUPerc":"0.00%","Container":"2ef3bcc07df36e31b4fdba07b3a02773954df926163871e9aa17240797cb9e49","ID":"2ef3bcc07df3","MemPerc":"0.17%","MemUsage":"12.98MiB / 7.384GiB","Name":"k3d-capstone-serverlb","NetIO":"6.18MB / 6.17MB","PIDs":"23"}
+{"BlockIO":"400MB / 2.8GB","CPUPerc":"11.87%","Container":"78424c30d099e52a27fdd6fdf6458b8bc7521bcbbeb450abed24c3079c6fe62f","ID":"78424c30d099","MemPerc":"15.93%","MemUsage":"1.176GiB / 7.384GiB","Name":"k3d-capstone-agent-0","NetIO":"816MB / 52.8MB","PIDs":"327"}
+{"BlockIO":"432MB / 2.67GB","CPUPerc":"18.27%","Container":"557e5840293d6bf36606a28bfe00f25f9586084a81fb6a9d7dc1be0c16a885f5","ID":"557e5840293d","MemPerc":"16.13%","MemUsage":"1.191GiB / 7.384GiB","Name":"k3d-capstone-server-0","NetIO":"600MB / 94.9MB","PIDs":"326"}
+{"BlockIO":"22.6MB / 82MB","CPUPerc":"0.00%","Container":"65968c742f9d22bc327e17c344417070d7b498e6f12add7823fa1fcf4700eab5","ID":"65968c742f9d","MemPerc":"0.20%","MemUsage":"14.82MiB / 7.384GiB","Name":"capstone-registry","NetIO":"80.9MB / 162MB","PIDs":"12"}
+
+[exit_code=0]
+
+=== sample_5_vm_meminfo | 2026-12-07T15:07:51+00:00 ===
+$ docker exec k3d-capstone-server-0 cat /proc/meminfo
+MemTotal:        7742668 kB
+MemFree:          667488 kB
+MemAvailable:    3476124 kB
+Buffers:          161132 kB
+Cached:          2620360 kB
+SwapCached:        11760 kB
+Active:          2760456 kB
+Inactive:        3456536 kB
+Active(anon):    1042140 kB
+Inactive(anon):  2503792 kB
+Active(file):    1718316 kB
+Inactive(file):   952744 kB
+Unevictable:         124 kB
+Mlocked:               0 kB
+SwapTotal:       2097152 kB
+SwapFree:        1707036 kB
+Dirty:              8852 kB
+Writeback:             0 kB
+AnonPages:       3430224 kB
+Mapped:           811740 kB
+Shmem:            110236 kB
+KReclaimable:     332632 kB
+Slab:             500836 kB
+SReclaimable:     332632 kB
+SUnreclaim:       168204 kB
+KernelStack:       27124 kB
+PageTables:        42516 kB
+SecPageTables:         0 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     5968484 kB
+Committed_AS:   11923556 kB
+VmallocTotal:   34359738367 kB
+VmallocUsed:       58140 kB
+VmallocChunk:          0 kB
+Percpu:            19648 kB
+HardwareCorrupted:     0 kB
+AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+FileHugePages:         0 kB
+FilePmdMapped:         0 kB
+Unaccepted:            0 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:               0 kB
+DirectMap4k:      207872 kB
+DirectMap2M:     7784448 kB
+DirectMap1G:     8388608 kB
+
+[exit_code=0]
+
+=== sample_5_vm_cpu_stat | 2026-12-07T15:07:52+00:00 ===
+$ docker exec k3d-capstone-server-0 cat /proc/stat
+cpu  750053 0 543622 6692513 24667 0 59146 0 0 0
+cpu0 64401 0 49975 544185 2988 0 20438 0 0 0
+cpu1 58920 0 40078 566009 3717 0 10243 0 0 0
+cpu2 65335 0 50695 546303 3409 0 5501 0 0 0
+cpu3 59582 0 40034 568595 1813 0 4570 0 0 0
+cpu4 65683 0 51013 547977 1884 0 2829 0 0 0
+cpu5 58763 0 39257 570204 1671 0 3166 0 0 0
+cpu6 66297 0 51034 547145 2013 0 2262 0 0 0
+cpu7 58566 0 39850 570335 1470 0 2452 0 0 0
+cpu8 66521 0 50863 547479 1735 0 1883 0 0 0
+cpu9 60072 0 39523 568363 1368 0 2150 0 0 0
+cpu10 66858 0 51474 546239 1446 0 1759 0 0 0
+cpu11 59051 0 39821 569673 1148 0 1890 0 0 0
+intr 137804621 0 0 0 0 0 0 0 0 0 6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1813 1 3 24 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ctxt 206135956
+btime 1796649253
+processes 657120
+procs_running 7
+procs_blocked 0
+softirq 32237264 0 1846851 307 7762073 4641 0 1391306 10070008 0 11162078
+
+[exit_code=0]
+
+FINISHED 2026-12-07T15:07:52+00:00 | failed_commands=[]

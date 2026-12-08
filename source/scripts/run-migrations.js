@@ -10,10 +10,16 @@ const MIGRATIONS = [
     '001_add_keycloak_auth.sql',
     '002_prd_format_foundation.sql',
     '003_tenant_admin.sql',
+    '004_ai_usage_attempts.sql',
 ];
 
 async function main() {
-    for (const filename of MIGRATIONS) {
+    const args = process.argv.slice(2);
+    const only = args[0] === '--only' && args.length === 2 ? args[1] : null;
+    if (args.length && (!only || !MIGRATIONS.includes(only))) {
+        throw new Error('Usage: node scripts/run-migrations.js [--only <known migration filename>]');
+    }
+    for (const filename of only ? [only] : MIGRATIONS) {
         const filePath = path.join(migrationsDir, filename);
         const sql = fs.readFileSync(filePath, 'utf8');
 

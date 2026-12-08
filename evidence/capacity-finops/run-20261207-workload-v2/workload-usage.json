@@ -1,0 +1,48 @@
+{
+  "captured_at": "2026-12-07T15:19:22.037522+00:00",
+  "method": "docker exec -i journalfit-postgres psql -U capstone -d journalfit -v ON_ERROR_STOP=1 -At",
+  "query": "SELECT json_build_object('checks', (SELECT json_agg(t) FROM\n            (SELECT check_type, status, COALESCE(ai_provider,'none') AS provider,\n                COALESCE(ai_model,'none') AS model, COUNT(*) AS checks,\n                SUM(tokens_in) AS tokens_in, SUM(tokens_out) AS tokens_out,\n                SUM(est_cost_usd) AS estimated_usd, SUM(attempt_count) AS attempts\n             FROM check_results WHERE manuscript_id IN ('ms-b7b43dff-3193-42a7-9390-bacb41e3e078','ms-40d30569-21e7-493c-9c15-96c3a5ee078b','ms-760d943b-a6b3-4143-b1df-7547bd6a021c','ms-f174afd4-215e-4f02-8c0e-bcc66be296a4','ms-820145e3-7446-4290-b2d9-9f7800db248f','ms-27d4e985-1491-4b72-bb85-65d8e372aaec','ms-1ca951df-7660-4856-88c0-8a40a85ea324','ms-77fdbf52-06c2-4feb-8f76-7d8ff32487fe','ms-7e042e25-5f56-47f9-ae9f-7bc6af103f23','ms-4e2ff005-f848-4edc-a3ff-f1db4b1e73ea','ms-3a46105c-c49a-4620-b4f4-131bc97c2ec5','ms-eee029aa-6824-4cd7-a626-7c4b01b9efeb','ms-90a8a824-b4ec-4f48-b434-e100f3992b92','ms-d090ebfb-ecf7-48b7-9f55-cb489ef4e2e1','ms-8e96554f-60ee-4fb8-b19d-c98db4942e0b','ms-155d4c08-f3c0-4d14-b726-dfb03b5ab7f4','ms-f1e3e617-3e19-43da-b9f8-18ce2a6403dd','ms-1e43b19a-7ba7-475c-878e-9a81d07eb70f','ms-1932399f-d90d-4712-867a-8840314045cd','ms-94736e70-eb36-4740-bae7-5b6a4cffcfba','ms-2b294c59-aa1b-4ac4-b465-4da918b9dfd6','ms-f7a6204f-b9f3-466a-acd0-3f58644b2d8c','ms-c99c2bd2-27be-4154-adfb-8890775c93bd','ms-7285a11f-ca9e-4778-8ea2-9c6b6de80018','ms-98bdac7b-7019-46e0-bcf9-7240dd2a8f91','ms-12f84587-4e6e-4236-923a-f770294fa2d3','ms-9feb16c2-aa7c-45a4-9392-b7ba2b48821c','ms-fef16f7a-78aa-49dd-84b2-74f47e57a7fb','ms-220282dd-5d9c-47bc-83a0-4e26c144d5a7','ms-44e1a491-40a9-4411-9eef-1266dc6b6adf')\n             GROUP BY check_type,status,ai_provider,ai_model ORDER BY check_type) t),\n             'jobs', (SELECT json_agg(j) FROM\n               (SELECT name,state,COUNT(*) AS jobs,SUM(retry_count) AS retries\n                FROM pgboss.job WHERE data->>'manuscriptId' IN ('ms-b7b43dff-3193-42a7-9390-bacb41e3e078','ms-40d30569-21e7-493c-9c15-96c3a5ee078b','ms-760d943b-a6b3-4143-b1df-7547bd6a021c','ms-f174afd4-215e-4f02-8c0e-bcc66be296a4','ms-820145e3-7446-4290-b2d9-9f7800db248f','ms-27d4e985-1491-4b72-bb85-65d8e372aaec','ms-1ca951df-7660-4856-88c0-8a40a85ea324','ms-77fdbf52-06c2-4feb-8f76-7d8ff32487fe','ms-7e042e25-5f56-47f9-ae9f-7bc6af103f23','ms-4e2ff005-f848-4edc-a3ff-f1db4b1e73ea','ms-3a46105c-c49a-4620-b4f4-131bc97c2ec5','ms-eee029aa-6824-4cd7-a626-7c4b01b9efeb','ms-90a8a824-b4ec-4f48-b434-e100f3992b92','ms-d090ebfb-ecf7-48b7-9f55-cb489ef4e2e1','ms-8e96554f-60ee-4fb8-b19d-c98db4942e0b','ms-155d4c08-f3c0-4d14-b726-dfb03b5ab7f4','ms-f1e3e617-3e19-43da-b9f8-18ce2a6403dd','ms-1e43b19a-7ba7-475c-878e-9a81d07eb70f','ms-1932399f-d90d-4712-867a-8840314045cd','ms-94736e70-eb36-4740-bae7-5b6a4cffcfba','ms-2b294c59-aa1b-4ac4-b465-4da918b9dfd6','ms-f7a6204f-b9f3-466a-acd0-3f58644b2d8c','ms-c99c2bd2-27be-4154-adfb-8890775c93bd','ms-7285a11f-ca9e-4778-8ea2-9c6b6de80018','ms-98bdac7b-7019-46e0-bcf9-7240dd2a8f91','ms-12f84587-4e6e-4236-923a-f770294fa2d3','ms-9feb16c2-aa7c-45a4-9392-b7ba2b48821c','ms-fef16f7a-78aa-49dd-84b2-74f47e57a7fb','ms-220282dd-5d9c-47bc-83a0-4e26c144d5a7','ms-44e1a491-40a9-4411-9eef-1266dc6b6adf')\n                GROUP BY name,state ORDER BY name,state) j),\n             'ledger_present', to_regclass('public.ai_usage_attempts') IS NOT NULL);",
+  "exit_code": 0,
+  "observation": {
+    "checks": [
+      {
+        "check_type": "format",
+        "status": "completed",
+        "provider": "none",
+        "model": "none",
+        "checks": 30,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "estimated_usd": 0.0,
+        "attempts": 49
+      },
+      {
+        "check_type": "scope",
+        "status": "completed",
+        "provider": "mock",
+        "model": "mock",
+        "checks": 30,
+        "tokens_in": 14100,
+        "tokens_out": 1530,
+        "estimated_usd": 0.0,
+        "attempts": 30
+      }
+    ],
+    "jobs": [
+      {
+        "name": "format-check",
+        "state": "completed",
+        "jobs": 30,
+        "retries": 19
+      },
+      {
+        "name": "scope-check",
+        "state": "completed",
+        "jobs": 30,
+        "retries": 0
+      }
+    ],
+    "ledger_present": false
+  },
+  "classification": "MOCK tokens from check_results for these 30 synthetic submissions only; not provider usage"
+}

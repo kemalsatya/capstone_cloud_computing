@@ -1,0 +1,200 @@
+▶ AI scope checker
+  ✔ mock mode returns a schema-valid result without network (4.9521ms)
+  ✔ schema rejects invalid AI output (1.6665ms)
+  ✔ calculateCost uses per-million pricing from env (0.3782ms)
+  ✔ Groq records usage before rejecting invalid model JSON and bounds output (1.8979ms)
+  ✔ missing Groq usage is unknown rather than free and stops completion (1.293ms)
+  ✔ Groq requires explicit pricing provenance (0.6026ms)
+✔ AI scope checker (14.9171ms)
+▶ JournalFit Modular Monolith Tests
+  ▶ Multi-Tenant Isolation Security Logic
+    ✔ should return report when requesting tenant matches manuscript owner (5.1353ms)
+    ✔ should throw 404 when requesting tenant is different (Negative Test) (4.1697ms)
+    ✔ should throw 404 when an author reads another author manuscript in the same tenant (1.319ms)
+    ✔ should throw 404 when manuscript does not exist (0.8033ms)
+  ✔ Multi-Tenant Isolation Security Logic (13.2775ms)
+  ▶ Endpoints HTTP Integration (Header Mode)
+    ✔ GET /health/live returns 200 alive (119.2945ms)
+    ✔ GET /api/auth/me returns the tenant from the header in header mode (15.2661ms)
+    ✔ GET /api/manuscripts/ms-001/report without X-Tenant-ID header returns 400 (8.0218ms)
+    ✔ GET /metrics returns Prometheus text metrics (8.491ms)
+    ✔ teardown server (2.8568ms)
+  ✔ Endpoints HTTP Integration (Header Mode) (155.3857ms)
+✔ JournalFit Modular Monolith Tests (170.8966ms)
+▶ Keycloak token verification
+  ✔ accepts a valid token and exposes the tenant claim (20.3258ms)
+  ✔ rejects an expired token (3.9546ms)
+  ✔ rejects a wrong issuer (3.0872ms)
+  ✔ rejects a wrong audience (2.7395ms)
+  ✔ rejects a bad signature (3.3996ms)
+✔ Keycloak token verification (36.3779ms)
+▶ Claim mapping
+  ✔ throws UNAUTHENTICATED when sub is absent (1.7859ms)
+  ✔ throws TENANT_CLAIM_MISSING when tenant_id is absent (0.8663ms)
+  ✔ normalizes legacy realm role aliases (1.0191ms)
+  ✔ prefers tenant_admin over other roles (1.4776ms)
+✔ Claim mapping (6.7992ms)
+▶ JWT HTTP integration
+  ✔ GET /api/auth/me returns the token tenant and role (94.8255ms)
+  ✔ rejects a request without a bearer token (9.8984ms)
+  ✔ rejects a token without a tenant claim (5.8317ms)
+  ✔ ignores a forged X-Tenant-ID when a valid token is present (9.2447ms)
+  ✔ returns 404 for a cross-tenant manuscript (9.0222ms)
+  ✔ rejects an editor on the author-only upload endpoint (5.4609ms)
+  ✔ rejects a token whose tenant differs from the provisioned user (6.0538ms)
+✔ JWT HTTP integration (158.3539ms)
+✖ AI ledger migration, failed-attempt accounting, precision and legacy deduplication (5533.3014ms)
+▶ Format worker
+  ✔ completes a valid DOCX with passing format results (143.7669ms)
+  ✔ marks a corrupt DOCX as failed without crashing (1.4211ms)
+  ✔ is idempotent when the format check is already completed (0.807ms)
+  ✔ throws a transient error so pg-boss retries (1.3509ms)
+  ✔ marks the check failed on the final retry attempt (0.8505ms)
+✔ Format worker (152.6568ms)
+﹣ golden: template Informatik produces zero format errors (1.6915ms) # SKIP
+﹣ Negative authorization NT-01..NT-10 (1.042ms) # SKIP
+▶ Manuscript list/detail/history service
+  ✔ author list forces author_id from the token (3.1771ms)
+  ✔ editor list honors the author_id filter (0.4811ms)
+  ✔ author list without an identity is forbidden (0.9847ms)
+  ✔ rejects an unknown status and a malformed cursor (1.2797ms)
+  ✔ returns a next_cursor when more rows exist (0.7687ms)
+  ✔ detail returns 404 for another tenant or another author (1.415ms)
+  ✔ detail returns metadata and separate check statuses (4.7893ms)
+  ✔ history maps the revision chain and enforces access (1.2766ms)
+✔ Manuscript list/detail/history service (16.5122ms)
+▶ Manuscript list/detail/history HTTP
+  ✔ GET /api/manuscripts requires a token (95.5741ms)
+  ✔ GET /api/manuscripts returns the author list (10.1722ms)
+  ✔ GET /api/manuscripts rejects an invalid status (12.2244ms)
+  ✔ GET /api/manuscripts/:id returns 404 across tenants (7.1814ms)
+  ✔ GET /api/manuscripts/:id/history returns the chain (8.171ms)
+✔ Manuscript list/detail/history HTTP (157.5165ms)
+▶ Manuscript submission service
+  ✔ rejects upload when the tenant has no active rule (2.6917ms)
+  ✔ stores the DOCX and creates an atomic queued submission (81.7659ms)
+  ✔ deletes the stored object when the submission transaction fails (68.4185ms)
+  ✔ legacy upload skips strict DOCX validation (5.5865ms)
+  ✔ increments revision number for a parent owned by the same author (38.7501ms)
+  ✔ maps the report and enforces tenant and author isolation (13.2113ms)
+✔ Manuscript submission service (214.1172ms)
+▶ OpenAPI tenant restrictions
+  ✔ OpenAPI document is valid (218.5217ms)
+  ✔ every tenant-scoped operation documents auth and isolation (0.729ms)
+  ✔ author in tenant-a can read the tenant-a report (68.4708ms)
+  ✔ author in tenant-b receives 404 for a tenant-a manuscript (10.0189ms)
+  ✔ editor in tenant-a can read the tenant-a report (5.4836ms)
+  ✔ editor cannot use the author-only upload endpoint (5.1979ms)
+  ✔ missing bearer token is rejected with 401 (4.7991ms)
+  ✔ a forged X-Tenant-ID is ignored when a valid JWT is present (4.0391ms)
+  ✔ header mode still enforces tenant isolation (10.7383ms)
+✔ OpenAPI tenant restrictions (347.1357ms)
+▶ DOCX parser
+  ✔ reads page size, margins, columns, abstract, keywords and headings (131.1818ms)
+  ✔ collects abstract text from consecutive rows in the same table column (52.7929ms)
+  ✔ resolves font and size through basedOn and docDefaults (19.8624ms)
+  ✔ uses paragraph mark run properties when a run has no explicit size (49.9946ms)
+  ✔ detects literal heading numbering without a Word heading style (8.815ms)
+  ✔ rejects a non-DOCX buffer with INVALID_FILE (1.6183ms)
+  ✔ rejects a DOCX with too many ZIP entries (505.5238ms)
+  ✔ validateDocx returns the entry count for a valid file (4.78ms)
+✔ DOCX parser (779.2015ms)
+▶ Rule JSON Schema
+  ✔ accepts the default rule configuration (33.9769ms)
+  ✔ rejects an unknown rule id (3.7675ms)
+  ✔ rejects wrong parameter types and negative values (0.9716ms)
+  ✔ rejects invalid severity and missing params (2.2233ms)
+  ✔ rejects cross-field ranges where max is smaller than min (1.4067ms)
+  ✔ accepts a valid subset of rules (0.6837ms)
+✔ Rule JSON Schema (70.6344ms)
+▶ Tier 1 rule engine
+  ✔ compliant document produces no findings (94.5141ms)
+  ✔ FMT-001 detects an exact one-twip paper size difference (40.0199ms)
+  ✔ FMT-002 detects an exact one-twip margin difference (17.8771ms)
+  ✔ FMT-003 detects a single-column body (21.3267ms)
+  ✔ FMT-004 detects a wrong body font (39.5701ms)
+  ✔ FMT-005 detects wrong body alignment (31.2896ms)
+  ✔ FMT-006 detects a literal heading that does not use a Heading style (31.7703ms)
+  ✔ FMT-007 detects a missing required section (18.8814ms)
+  ✔ FMT-008 detects an abstract outside the word range (14.5856ms)
+  ✔ FMT-009 detects too few keywords (22.7824ms)
+✔ Tier 1 rule engine (338.5596ms)
+▶ Scope worker
+  ✔ completes a scope check and records token usage (23.1387ms)
+  ✔ skips when the manuscript has no abstract (1.352ms)
+  ✔ preserves metered usage when saving the completed check fails (2.6584ms)
+  ✔ skips when the tenant quota is exhausted (0.9104ms)
+  ✔ is idempotent when the scope check is already completed (0.8062ms)
+  ✔ throws a transient error so pg-boss retries (0.8268ms)
+  ✔ marks scope delayed on the final retry attempt (1.5504ms)
+✔ Scope worker (36.0352ms)
+▶ Demo seed
+  ✔ upserts two tenants, six users, and one active rule per tenant (5.1693ms)
+  ✔ is safe to run repeatedly at the SQL level (1.6498ms)
+✔ Demo seed (8.9421ms)
+▶ S3Storage
+  ✔ put sends a PutObjectCommand with the bucket and key (2.9611ms)
+  ✔ get concatenates the response body stream (0.8499ms)
+  ✔ delete sends a DeleteObjectCommand (0.5687ms)
+  ✔ exists returns false only for a not-found response (1.449ms)
+✔ S3Storage (10.5346ms)
+▶ Queue depth metric
+  ✔ renders one gauge per queue (3.1109ms)
+✔ Queue depth metric (3.4173ms)
+▶ Template suggester
+  ✔ derives Tier-1 rules from a DOCX template (133.5032ms)
+  ✔ deriveTemplateRules is consistent with the parsed document (27.4866ms)
+✔ Template suggester (163.771ms)
+▶ Tenant admin service
+  ✔ creates a draft rule from a DOCX template (55.9592ms)
+  ✔ validates aim_scope length (1.4559ms)
+  ✔ rejects invalid rules and accepts a valid rule set (8.2272ms)
+  ✔ activates a draft through the repository (0.6461ms)
+  ✔ surfaces RULE_NOT_DRAFT from the repository (0.5073ms)
+  ✔ computes AI usage percentage from the monthly totals (0.4658ms)
+  ✔ rejects an invalid summary date range (0.4524ms)
+✔ Tenant admin service (69.5595ms)
+▶ Tenant admin HTTP
+  ✔ author cannot access tenant admin endpoints (61.9054ms)
+  ✔ GET /api/tenant/aim-scope returns the tenant aim and scope (9.1854ms)
+  ✔ PUT /api/tenant/aim-scope validates length (60.0274ms)
+  ✔ GET /api/tenant/summary returns tenant statistics (4.1098ms)
+  ✔ GET /api/tenant/ai-usage returns quota and percentage (4.2589ms)
+  ✔ GET /api/tenant/rule-templates lists versions (4.9415ms)
+  ✔ GET /api/tenant/rule-templates/:id returns 404 for a missing rule (5.8227ms)
+  ✔ POST /api/tenant/rule-templates requires a file (4.9087ms)
+✔ Tenant admin HTTP (168.9174ms)
+ℹ tests 121
+ℹ suites 23
+ℹ pass 119
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 8186.4329
+
+✖ failing tests:
+
+test at tests\finops-ledger.integration.test.js:7:1
+✖ AI ledger migration, failed-attempt accounting, precision and legacy deduplication (5533.3014ms)
+  AssertionError [ERR_ASSERTION]: ERROR:  cannot alter type of a column used by a view or rule
+  DETAIL:  rule _RETURN on view ai_usage_accounting depends on column "est_cost_usd"
+  
+  
+  3 !== 0
+  
+      at sql (file:///C:/!Semester%205/Cloud%20Computing/Project/journalfit-main/source/tests/finops-ledger.integration.test.js:15:16)
+      at TestContext.<anonymous> (file:///C:/!Semester%205/Cloud%20Computing/Project/journalfit-main/source/tests/finops-ledger.integration.test.js:31:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+[stderr]

@@ -1,0 +1,23 @@
+
+[stderr]
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'automation/scripts/analyze-capacity-finops.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'automation/scripts/capture-capacity-finops.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'automation/scripts/render-capacity-finops.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'automation/scripts/tests/test-milestone-09-capacity-finops.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'deployment/configmap.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'deployment/kustomization.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'evidence/capacity-finops/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'evidence/capacity-finops/report-chapters-10-12.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source/.env.example', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source/scripts/run-migrations.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source/src/config/env.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source/src/docs/openapi.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source/src/modules/ai/groq.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source/src/modules/ai/index.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source/src/modules/manuscripts/repositories/manuscript.repository.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source/src/modules/tenant/repositories/tenant.repository.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source/src/modules/tenant/services/tenant.service.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source/src/modules/workers/scope.worker.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source/tests/ai.test.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source/tests/scope-worker.test.js', LF will be replaced by CRLF the next time Git touches it

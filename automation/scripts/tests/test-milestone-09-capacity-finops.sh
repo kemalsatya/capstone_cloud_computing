@@ -19,9 +19,14 @@ else
 fi
 
 print_step "3. Verifikasi resource requests & limits di manifest deployment/"
-if grep -q "requests:" "$ROOT_DIR/deployment/deployment.yaml" && grep -q "limits:" "$ROOT_DIR/deployment/deployment.yaml" && \
-   grep -q "requests:" "$ROOT_DIR/deployment/worker-format.yaml" && grep -q "requests:" "$ROOT_DIR/deployment/keycloak/deployment.yaml"; then
-  record_pass "M09-03 | Resource requests & limits terdefinisi di backend, worker-format, & keycloak"
+resources_complete=true
+for manifest in deployment.yaml worker-format.yaml worker-scope.yaml keycloak/deployment.yaml garage/statefulset.yaml; do
+  if ! grep -q "requests:" "$ROOT_DIR/deployment/$manifest" || ! grep -q "limits:" "$ROOT_DIR/deployment/$manifest"; then
+    resources_complete=false
+  fi
+done
+if "$resources_complete"; then
+  record_pass "M09-03 | Resource requests & limits: API, format/scope workers, Keycloak, Garage"
 else
   record_fail "M09-03 | Resource requests/limits belum lengkap di manifest"
 fi

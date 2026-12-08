@@ -9,7 +9,7 @@ spec:
   project: default
   source:
     repoURL: 'https://github.com/kemalsatya/capstone_cloud_computing.git'
-    targetRevision: main
+    targetRevision: feat/m08-capacity-finops-refresh
     path: deployment
   destination:
     server: 'https://kubernetes.default.svc'

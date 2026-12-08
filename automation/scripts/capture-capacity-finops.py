@@ -130,6 +130,7 @@ def main():
     parser.add_argument("--owner", required=True)
     parser.add_argument("--samples", type=int, default=5)
     parser.add_argument("--interval", type=float, default=30)
+    parser.add_argument("--condition", default="Idle; probes, polling and monitoring; no load generator.")
     parser.add_argument("--postgres-container", default="capstone-postgres")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "evidence/capacity-finops")
     args = parser.parse_args()
@@ -141,14 +142,15 @@ def main():
     if any((directory / name).exists() for name in ("live-metrics.txt", "capture.json")):
         parser.error("Capture already exists. Preserve it and choose a fresh --output-dir.")
     directory.mkdir(exist_ok=True)
-    files = ["deployment/deployment.yaml", "deployment/worker-format.yaml",
+    files = ["deployment/deployment.yaml", "deployment/worker-format.yaml", "deployment/worker-scope.yaml",
+             "deployment/garage/statefulset.yaml", "deployment/configmap.yaml",
              "deployment/keycloak/deployment.yaml", "deployment/hpa.yaml",
              "deployment/pvc.yaml", "deployment/kustomization.yaml", "source/Dockerfile",
              "docker-compose.yml", "evidence/observability/prometheus.yml",
-             "automation/scripts/capture-capacity-finops.py"]
+             "automation/scripts/capture-capacity-finops.py", "automation/scripts/analyze-capacity-finops.py"]
     capture = Capture(directory, {
         "started_at": now(), "owner": args.owner, "context": args.context,
-        "load_condition": "Idle; health probes, pg-boss polling, Prometheus scrapes and platform background work. No load generator.",
+        "load_condition": args.condition,
         "sample_count": args.samples, "pause_between_samples_seconds": args.interval,
         "method_note": "kubectl top rounds CPU/memory. Samples are sequential, not simultaneous. /proc is the shared Docker Linux VM, not Windows host memory.",
         "file_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in files},
@@ -169,6 +171,8 @@ def main():
             ("argocd_applications", k + ["get", "applications", "-n", "argocd"]),
             ("database_sizes", ["docker", "exec", args.postgres_container, "psql", "-U", "capstone", "-d", "postgres", "-Atc",
                                 "SELECT datname,pg_database_size(oid) FROM pg_database WHERE datname IN ('journalfit','keycloak') ORDER BY datname;"]),
+            ("ai_check_usage", ["docker", "exec", args.postgres_container, "psql", "-U", "capstone", "-d", "journalfit", "-Atc",
+                                "SELECT COALESCE(ai_provider,'none'),COALESCE(ai_model,'none'),status,COUNT(*),SUM(tokens_in),SUM(tokens_out),SUM(est_cost_usd) FROM check_results WHERE check_type='scope' GROUP BY ai_provider,ai_model,status ORDER BY 1,2,3;"]),
             ("upload_filesystem", k + ["exec", "-n", "default", "deployment/journalfit-backend", "--", "df", "-Pk", "/app/uploads"]),
         ):
             inventory[label] = capture.run(label, command).strip()
@@ -176,18 +180,24 @@ def main():
             ("nodes", k + ["get", "nodes", "-o", "json"], project_nodes),
             ("pods", k + ["get", "pods", "-A", "-o", "json"], project_pods),
             ("deployments", k + ["get", "deployments", "-n", "default", "-o", "json"], project_deployments),
+            ("statefulsets", k + ["get", "statefulsets", "-n", "default", "-o", "json"], project_deployments),
             ("hpa", k + ["get", "hpa", "journalfit-backend", "-n", "default", "-o", "json"],
              lambda d: {"spec": d["spec"], "status": d["status"]}),
             ("backend_config", k + ["get", "configmap", "journalfit-backend-config", "-n", "default", "-o", "json"],
-             lambda d: {key: d["data"].get(key) for key in ("NODE_ENV", "AUTH_MODE", "DB_HOST", "KEYCLOAK_ISSUER", "KEYCLOAK_AUDIENCE")}),
+              lambda d: {key: d["data"].get(key) for key in ("NODE_ENV", "AUTH_MODE", "DB_HOST", "KEYCLOAK_ISSUER", "KEYCLOAK_AUDIENCE", "AI_MODE", "GROQ_MODEL", "AI_PRICE_IN_PER_1M", "AI_PRICE_OUT_PER_1M", "AI_MAX_OUTPUT_TOKENS", "STORAGE_DRIVER")}),
         ):
             output = capture.run(label, command, project)
             inventory[label] = json.loads(output) if output else None
         image = next(d for d in inventory["deployments"] if d["name"] == "journalfit-backend")["containers"][0]["image"]
         local_image = image.replace("registry:5000/", "localhost:5001/")
         image_format = '{"id":{{json .Id}},"size_bytes":{{.Size}},"repo_digests":{{json .RepoDigests}},"labels":{{json .Config.Labels}}}'
-        output = capture.run("backend_image", ["docker", "image", "inspect", local_image, "--format", image_format])
-        inventory["backend_image"] = json.loads(output) if output else None
+        available = capture.run("backend_image_local_presence", ["docker", "image", "ls", "-q", local_image]).strip()
+        if available:
+            output = capture.run("backend_image", ["docker", "image", "inspect", local_image, "--format", image_format])
+            inventory["backend_image"] = json.loads(output) if output.strip() else None
+        else:
+            inventory["backend_image"] = {"local_image_available": False,
+                "limitation": "Runtime digest is recorded in pod imageID; local Docker image size/labels unavailable."}
         inventory["docker_limits"] = []
         limit_format = '{"name":{{json .Name}},"memory_limit_bytes":{{.HostConfig.Memory}},"nano_cpus":{{.HostConfig.NanoCpus}}}'
         for line in inventory["docker_containers"].splitlines():

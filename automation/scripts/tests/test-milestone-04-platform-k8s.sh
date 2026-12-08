@@ -41,7 +41,7 @@ if [[ "$WITH_LOAD_TEST" == "true" ]]; then
   if command -v kubectl >/dev/null 2>&1 && command -v node >/dev/null 2>&1 && curl -fsS -H "Host: journalfit.localhost" "$K8S_INGRESS_URL/health/ready" >/dev/null 2>&1; then
     LOAD_TARGET_REQS="${LOAD_TARGET_REQS:-10000}"
     LOAD_CONCURRENCY="${LOAD_CONCURRENCY:-50}"
-    echo "  Target      : $K8S_INGRESS_URL/metrics (Host: journalfit.localhost)"
+    echo "  Target      : $K8S_INGRESS_URL/health/ready (Host: journalfit.localhost)"
     echo "  Beban       : ${LOAD_TARGET_REQS} requests (concurrency=${LOAD_CONCURRENCY})"
     echo "  Status awal HPA:"
     kubectl -n default get hpa journalfit-backend || true
@@ -60,7 +60,7 @@ if [[ "$WITH_LOAD_TEST" == "true" ]]; then
         const req = http.request({
           hostname: url.hostname,
           port: url.port || 80,
-          path: "/metrics",
+          path: "/health/ready",
           method: "GET",
           headers: { Host: "journalfit.localhost" },
           agent,

@@ -4,13 +4,15 @@ import { checkScopeMock } from './mock.js';
 
 export { validateScopeOutput, AiSchemaError } from './schema.js';
 
-export async function checkScope(input) {
+export async function checkScope(input, onUsage = async () => {}) {
     if (env.AI_MODE === 'mock') {
-        return checkScopeMock(input);
+        const output = await checkScopeMock(input);
+        await onUsage({ ...output, usage_known: true });
+        return output;
     }
 
     if (env.AI_MODE === 'groq') {
-        return checkScopeGroq(input);
+        return checkScopeGroq(input, onUsage);
     }
 
     const err = new Error(`AI_MODE '${env.AI_MODE}' tidak dikenal.`);

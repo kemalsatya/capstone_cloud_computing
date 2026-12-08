@@ -2,6 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerScopeWorker } from '../src/modules/workers/scope.worker.js';
 import { manuscriptRepository } from '../src/modules/manuscripts/repositories/manuscript.repository.js';
+import { aiUsageRepository } from '../src/modules/ai/usage.repository.js';
 
 function captureHandler() {
     let handler = null;
@@ -40,6 +41,11 @@ function context(overrides = {}) {
 }
 
 function mockRepository(overrides = {}) {
+    const originalLedger = { ...aiUsageRepository };
+    const ledger = { usage: null, finished: null };
+    aiUsageRepository.start = async () => 'attempt-1';
+    aiUsageRepository.recordUsage = async (id, usage) => { ledger.usage = usage; };
+    aiUsageRepository.finish = async (id, status, code) => { ledger.finished = { status, code }; };
     const originals = {};
     const state = {
         completeScope: null,
@@ -75,7 +81,9 @@ function mockRepository(overrides = {}) {
 
     return {
         state,
+        ledger,
         restore() {
+            Object.assign(aiUsageRepository, originalLedger);
             for (const [name, original] of Object.entries(originals)) {
                 manuscriptRepository[name] = original;
             }
@@ -98,6 +106,9 @@ describe('Scope worker', () => {
             ));
             assert.ok(mocks.state.completeScope.payload.tokensIn > 0);
             assert.ok(mocks.state.completeScope.payload.tokensOut > 0);
+            assert.equal(mocks.state.completeScope.payload.estCostUsd, 0);
+            assert.equal(mocks.ledger.usage.ai_provider, 'mock');
+            assert.equal(mocks.ledger.finished.status, 'completed');
             assert.equal(mocks.state.skipScope, null);
             assert.equal(mocks.state.delayScope, null);
         } finally {
@@ -117,6 +128,19 @@ describe('Scope worker', () => {
             assert.ok(mocks.state.skipScope);
             assert.equal(mocks.state.skipScope.code, 'NO_ABSTRACT');
             assert.equal(mocks.state.completeScope, null);
+        } finally {
+            mocks.restore();
+        }
+    });
+
+    test('preserves metered usage when saving the completed check fails', async () => {
+        const mocks = mockRepository({
+            completeScope: async () => { throw new Error('database write failed'); },
+        });
+        try {
+            await assert.rejects(() => captureHandler()(job()), /database write failed/);
+            assert.ok(mocks.ledger.usage.tokens_in > 0);
+            assert.equal(mocks.ledger.finished.status, 'failed');
         } finally {
             mocks.restore();
         }

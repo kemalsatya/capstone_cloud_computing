@@ -1,0 +1,554 @@
+{
+  "source": {
+    "commit": "ceaab8567bfcedc7793ac603c20e61191930bb9f",
+    "branch": "feat/m08-capacity-finops-refresh",
+    "owner": "RafaelKyKy",
+    "started_at": "2026-12-07T15:05:51+00:00",
+    "finished_at": "2026-12-07T15:07:52+00:00",
+    "sample_count": 5,
+    "capture_sha256": "8568679688a2d70b9606e4a6b7447e886fa51c862a513b95db8e535392b44c42",
+    "live_metrics_sha256": "5531fca6e320c4dc11f291bb4bbec655fc8e02c441c284955762758d3158cb3c",
+    "assumptions_sha256": "25267ff3537dde028dd9eba84319a1fd0986108f4317294d3febdaa211ef1dba"
+  },
+  "docker_host": {
+    "cpu_count": 12,
+    "ram_mib": 7561.19921875
+  },
+  "measured_workloads": {
+    "argocd": {
+      "cpu_m": {
+        "min": 22.0,
+        "max": 37.0,
+        "mean": 27.0
+      },
+      "ram_mib": {
+        "min": 254.0,
+        "max": 258.0,
+        "mean": 255.8
+      }
+    },
+    "backend": {
+      "cpu_m": {
+        "min": 10.0,
+        "max": 28.0,
+        "mean": 19.2
+      },
+      "ram_mib": {
+        "min": 98.0,
+        "max": 100.0,
+        "mean": 99.2
+      }
+    },
+    "garage": {
+      "cpu_m": {
+        "min": 1.0,
+        "max": 3.0,
+        "mean": 1.4
+      },
+      "ram_mib": {
+        "min": 7.0,
+        "max": 8.0,
+        "mean": 7.2
+      }
+    },
+    "keycloak": {
+      "cpu_m": {
+        "min": 4.0,
+        "max": 380.0,
+        "mean": 109.2
+      },
+      "ram_mib": {
+        "min": 504.0,
+        "max": 523.0,
+        "mean": 519.2
+      }
+    },
+    "kube-system": {
+      "cpu_m": {
+        "min": 12.0,
+        "max": 18.0,
+        "mean": 15.0
+      },
+      "ram_mib": {
+        "min": 78.0,
+        "max": 78.0,
+        "mean": 78.0
+      }
+    },
+    "worker-format": {
+      "cpu_m": {
+        "min": 5.0,
+        "max": 6.0,
+        "mean": 5.6
+      },
+      "ram_mib": {
+        "min": 37.0,
+        "max": 37.0,
+        "mean": 37.0
+      }
+    },
+    "worker-scope": {
+      "cpu_m": {
+        "min": 5.0,
+        "max": 7.0,
+        "mean": 6.0
+      },
+      "ram_mib": {
+        "min": 36.0,
+        "max": 37.0,
+        "mean": 36.2
+      }
+    }
+  },
+  "measured_namespaces": {
+    "argocd": {
+      "cpu_m": {
+        "min": 22.0,
+        "max": 37.0,
+        "mean": 27.0
+      },
+      "ram_mib": {
+        "min": 254.0,
+        "max": 258.0,
+        "mean": 255.8
+      }
+    },
+    "default": {
+      "cpu_m": {
+        "min": 28.0,
+        "max": 415.0,
+        "mean": 141.4
+      },
+      "ram_mib": {
+        "min": 682.0,
+        "max": 704.0,
+        "mean": 698.8
+      }
+    },
+    "kube-system": {
+      "cpu_m": {
+        "min": 12.0,
+        "max": 18.0,
+        "mean": 15.0
+      },
+      "ram_mib": {
+        "min": 78.0,
+        "max": 78.0,
+        "mean": 78.0
+      }
+    }
+  },
+  "measured_nodes": {
+    "k3d-capstone-agent-0": {
+      "cpu_m": {
+        "min": 88.0,
+        "max": 308.0,
+        "mean": 157.8
+      },
+      "ram_mib": {
+        "min": 1179.0,
+        "max": 1209.0,
+        "mean": 1201.6
+      }
+    },
+    "k3d-capstone-server-0": {
+      "cpu_m": {
+        "min": 122.0,
+        "max": 185.0,
+        "mean": 161.6
+      },
+      "ram_mib": {
+        "min": 1217.0,
+        "max": 1220.0,
+        "mean": 1219.0
+      }
+    }
+  },
+  "measured_docker": {
+    "capstone-grafana": {
+      "cpu_percent": {
+        "min": 0.09,
+        "max": 0.11,
+        "mean": 0.1
+      },
+      "ram_mib": {
+        "min": 70.3,
+        "max": 70.36,
+        "mean": 70.338
+      }
+    },
+    "capstone-keycloak": {
+      "cpu_percent": {
+        "min": 0.17,
+        "max": 0.25,
+        "mean": 0.212
+      },
+      "ram_mib": {
+        "min": 635.7,
+        "max": 635.9,
+        "mean": 635.82
+      }
+    },
+    "capstone-prometheus": {
+      "cpu_percent": {
+        "min": 0.0,
+        "max": 0.63,
+        "mean": 0.202
+      },
+      "ram_mib": {
+        "min": 41.75,
+        "max": 42.46,
+        "mean": 42.288
+      }
+    },
+    "capstone-registry": {
+      "cpu_percent": {
+        "min": 0.0,
+        "max": 0.05,
+        "mean": 0.014
+      },
+      "ram_mib": {
+        "min": 14.82,
+        "max": 16.04,
+        "mean": 15.796
+      }
+    },
+    "journalfit-app": {
+      "cpu_percent": {
+        "min": 0.36,
+        "max": 0.95,
+        "mean": 0.54
+      },
+      "ram_mib": {
+        "min": 40.43,
+        "max": 40.49,
+        "mean": 40.45
+      }
+    },
+    "journalfit-garage": {
+      "cpu_percent": {
+        "min": 0.01,
+        "max": 0.08,
+        "mean": 0.024
+      },
+      "ram_mib": {
+        "min": 9.586,
+        "max": 9.602,
+        "mean": 9.5972
+      }
+    },
+    "journalfit-postgres": {
+      "cpu_percent": {
+        "min": 0.27,
+        "max": 12.82,
+        "mean": 3.14
+      },
+      "ram_mib": {
+        "min": 109.8,
+        "max": 109.9,
+        "mean": 109.82
+      }
+    },
+    "journalfit-worker-format": {
+      "cpu_percent": {
+        "min": 0.31,
+        "max": 0.47,
+        "mean": 0.412
+      },
+      "ram_mib": {
+        "min": 30.48,
+        "max": 30.51,
+        "mean": 30.492
+      }
+    },
+    "journalfit-worker-scope": {
+      "cpu_percent": {
+        "min": 0.43,
+        "max": 0.77,
+        "mean": 0.534
+      },
+      "ram_mib": {
+        "min": 39.65,
+        "max": 39.68,
+        "mean": 39.662
+      }
+    },
+    "k3d-capstone-agent-0": {
+      "cpu_percent": {
+        "min": 5.04,
+        "max": 11.87,
+        "mean": 8.704
+      },
+      "ram_mib": {
+        "min": 1204.224,
+        "max": 1210.368,
+        "mean": 1207.296
+      }
+    },
+    "k3d-capstone-server-0": {
+      "cpu_percent": {
+        "min": 11.98,
+        "max": 18.27,
+        "mean": 15.002
+      },
+      "ram_mib": {
+        "min": 1218.56,
+        "max": 1220.608,
+        "mean": 1219.3792
+      }
+    },
+    "k3d-capstone-serverlb": {
+      "cpu_percent": {
+        "min": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "ram_mib": {
+        "min": 12.98,
+        "max": 12.98,
+        "mean": 12.98
+      }
+    },
+    "k3d-capstone-tools": {
+      "cpu_percent": {
+        "min": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "ram_mib": {
+        "min": 3.578,
+        "max": 3.578,
+        "mean": 3.578
+      }
+    }
+  },
+  "vm": {
+    "available_ram_mib": {
+      "min": 3213.929688,
+      "max": 3394.652344,
+      "mean": 3287.694531
+    },
+    "used_ram_mib": {
+      "min": 4166.546875,
+      "max": 4347.269531,
+      "mean": 4273.504687
+    },
+    "ram_headroom_percent": {
+      "min": 42.505555,
+      "max": 44.895687,
+      "mean": 43.481126
+    },
+    "cpu_busy_percent": {
+      "min": 16.622335,
+      "max": 19.646491,
+      "mean": 17.846374
+    },
+    "cpu_idle_percent": {
+      "min": 80.353509,
+      "max": 83.377665,
+      "mean": 82.153626
+    },
+    "docker_container_memory_sum_mib": {
+      "min": 3433.968,
+      "max": 3442.306,
+      "mean": 3437.4964
+    },
+    "docker_cpu_normalized_percent": {
+      "min": 1.740833,
+      "max": 3.218333,
+      "mean": 2.407
+    }
+  },
+  "hpa_cpu_request_percent": {
+    "min": 5,
+    "max": 12,
+    "mean": 8.2
+  },
+  "node_reservations": {
+    "k3d-capstone-agent-0": {
+      "pod_count": 11,
+      "requests": {
+        "cpu_m": 850.0,
+        "ram_mib": 1222.0
+      },
+      "allocatable": {
+        "cpu_m": 12000.0,
+        "ram_mib": 7561.19921875
+      },
+      "unreserved": {
+        "cpu_m": 11150.0,
+        "ram_mib": 6339.19921875
+      },
+      "containers_without_cpu_request": 5,
+      "containers_without_memory_request": 5
+    },
+    "k3d-capstone-server-0": {
+      "pod_count": 11,
+      "requests": {
+        "cpu_m": 300.0,
+        "ram_mib": 454.0
+      },
+      "allocatable": {
+        "cpu_m": 12000.0,
+        "ram_mib": 7561.19921875
+      },
+      "unreserved": {
+        "cpu_m": 11700.0,
+        "ram_mib": 7107.19921875
+      },
+      "containers_without_cpu_request": 8,
+      "containers_without_memory_request": 8
+    }
+  },
+  "configured_workloads": {
+    "journalfit-backend": {
+      "replicas": 2,
+      "requests_per_pod": {
+        "cpu_m": 100.0,
+        "ram_mib": 128.0
+      },
+      "limits_per_pod": {
+        "cpu_m": 250.0,
+        "ram_mib": 256.0
+      }
+    },
+    "journalfit-worker-format": {
+      "replicas": 1,
+      "requests_per_pod": {
+        "cpu_m": 100.0,
+        "ram_mib": 128.0
+      },
+      "limits_per_pod": {
+        "cpu_m": 250.0,
+        "ram_mib": 256.0
+      }
+    },
+    "journalfit-worker-scope": {
+      "replicas": 1,
+      "requests_per_pod": {
+        "cpu_m": 50.0,
+        "ram_mib": 128.0
+      },
+      "limits_per_pod": {
+        "cpu_m": 200.0,
+        "ram_mib": 256.0
+      }
+    },
+    "keycloak": {
+      "replicas": 1,
+      "requests_per_pod": {
+        "cpu_m": 250.0,
+        "ram_mib": 512.0
+      },
+      "limits_per_pod": {
+        "cpu_m": 1000.0,
+        "ram_mib": 1024.0
+      }
+    },
+    "garage": {
+      "replicas": 1,
+      "requests_per_pod": {
+        "cpu_m": 100.0,
+        "ram_mib": 128.0
+      },
+      "limits_per_pod": {
+        "cpu_m": 500.0,
+        "ram_mib": 512.0
+      }
+    }
+  },
+  "scenario_scope": [
+    "journalfit-backend",
+    "journalfit-worker-format",
+    "journalfit-worker-scope",
+    "keycloak",
+    "garage"
+  ],
+  "surge_placement_assumption": "Pinned node",
+  "application_configured_scenarios": {
+    "baseline": {
+      "backend_replicas": 2,
+      "requests": {
+        "cpu_m": 700.0,
+        "ram_mib": 1152.0
+      },
+      "limits": {
+        "cpu_m": 2450.0,
+        "ram_mib": 2560.0
+      }
+    },
+    "hpa_max": {
+      "backend_replicas": 3,
+      "requests": {
+        "cpu_m": 800.0,
+        "ram_mib": 1280.0
+      },
+      "limits": {
+        "cpu_m": 2700.0,
+        "ram_mib": 2816.0
+      }
+    },
+    "hpa_max_rolling_surge": {
+      "backend_replicas": 4,
+      "requests": {
+        "cpu_m": 900.0,
+        "ram_mib": 1408.0
+      },
+      "limits": {
+        "cpu_m": 2950.0,
+        "ram_mib": 3072.0
+      }
+    }
+  },
+  "node_requests_at_hpa_max_surge": {
+    "k3d-capstone-agent-0": {
+      "cpu_m": 1050.0,
+      "ram_mib": 1478.0
+    },
+    "k3d-capstone-server-0": {
+      "cpu_m": 300.0,
+      "ram_mib": 454.0
+    }
+  },
+  "finops": {
+    "classification": "ASSUMED volumes/deployment; reference prices, not a bill",
+    "compute_usd_month": 96,
+    "daily_vm_backup_usd_month": 28.8,
+    "infra_usd_month": 141.8,
+    "abstract_llm_usd_per_call": 0.00021,
+    "full_text_llm_usd_per_call": 0.00172,
+    "llm_token_cost_reduction_percent": 87.790698,
+    "volume_scenarios": [
+      {
+        "completed_checks": 10000,
+        "infra_usd_per_check": 0.01418,
+        "infra_usd_per_1000": 14.18,
+        "abstract_llm_usd_month": 2.1,
+        "v2_total_usd_month": 143.9,
+        "v2_usd_per_check": 0.01439,
+        "upload_gib": 9.765625,
+        "storage_with_backups_gib": 19.765625
+      },
+      {
+        "completed_checks": 50000,
+        "infra_usd_per_check": 0.002836,
+        "infra_usd_per_1000": 2.836,
+        "abstract_llm_usd_month": 10.5,
+        "v2_total_usd_month": 152.3,
+        "v2_usd_per_check": 0.003046,
+        "upload_gib": 48.828125,
+        "storage_with_backups_gib": 58.828125
+      },
+      {
+        "completed_checks": 100000,
+        "infra_usd_per_check": 0.001418,
+        "infra_usd_per_1000": 1.418,
+        "abstract_llm_usd_month": 21.0,
+        "v2_total_usd_month": 162.8,
+        "v2_usd_per_check": 0.001628,
+        "upload_gib": 97.65625,
+        "storage_with_backups_gib": 107.65625
+      }
+    ]
+  }
+}

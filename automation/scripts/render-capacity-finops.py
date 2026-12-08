@@ -112,13 +112,13 @@ def render(directory, assumptions_path):
     finished = datetime.fromisoformat(a["source"]["finished_at"]).astimezone(wib)
     deployments = {d["name"]: d for d in capture["inventory"]["deployments"]}
     no_requests = sum(n["containers_without_memory_request"] for n in a["node_reservations"].values())
-    storage_node = next(n["name"] for n in capture["inventory"]["nodes"] if n["storage_label"] == "uploads")
+    storage_node = next(iter(a["node_reservations"]))
     reservation = a["node_reservations"][storage_node]["requests"]
     surge_request = a["node_requests_at_hpa_max_surge"][storage_node]
     typical = a["finops"]["volume_scenarios"][1]
     image = Image.new("RGB", (3300, 4200), PAPER)
     draw = ImageDraw.Draw(image)
-    draw.text((60, 36), "JOURNALFIT  /  TEAM 7  /  PROGRESS MILESTONE 2", font=font(25, True), fill=TEAL)
+    draw.text((60, 36), "JOURNALFIT  /  TEAM 7  /  M08 REFRESH", font=font(25, True), fill=TEAL)
     draw.text((60, 82), "09 — Capacity, FinOps & Roadmap", font=font(65, True), fill=INK)
     draw.text((63, 173), f"{started:%d %b %Y} · {started:%H:%M:%S}–{finished:%H:%M:%S} WIB · Owner: {a['source']['owner']} · Source: {a['source']['commit'][:7]} · {capture['metadata']['context']}", font=font(27), fill=MUTED)
     draw.text((63, 218), "MEASURED = live data    |    CONFIGURED = resource budgets    |    ASSUMED = cloud/volume/token projections", font=font(24), fill=MUTED)
@@ -129,18 +129,24 @@ def render(directory, assumptions_path):
     p = panels[0]
     p.text("01 / CAPACITY", 24, TEAL, True)
     p.text("Measured demand & headroom", 37, INK, True)
-    p.text(f"{a['source']['sample_count']} idle samples · probes, polling and monitoring active; one JWT preflight. No load generator.", 24, MUTED)
+    p.text(f"{a['source']['sample_count']} samples. " + capture['metadata']['load_condition'], 24, MUTED)
+    if (directory / 'workload.json').exists():
+        measured = json.loads((directory / 'workload.json').read_text(encoding='utf-8'))
+        if measured.get('completed_both'):
+            p.text(f"{measured['completed_both']}/{measured['count']} completed both checks; {measured['failed_or_incomplete']} terminal failures; p95 {measured['p95_end_to_end_ms']/1000:.3f}s (lab target 30s).", 25, TEAL, True)
     last = capture["samples"][-1]
     p.raw(f"ORIGINAL OUTPUT · kubectl top pods -n default · sample {last['index']}", last["top_pods_default"])
     p.raw(f"ORIGINAL OUTPUT · kubectl top nodes · sample {last['index']}", last["top_nodes"])
-    p.section("MEASURED / full five-sample ranges")
+    p.section("MEASURED / sample ranges")
     rows = []
-    for key, label in (("backend", f"Backend ×{deployments['journalfit-backend']['replicas']} (combined)"), ("worker-format", "Format worker"), ("keycloak", "Keycloak")):
+    for key, label in (("backend", f"Backend ×{deployments['journalfit-backend']['replicas']} (combined)"), ("worker-format", "Format worker"), ("worker-scope", "Scope worker"), ("garage", "Garage S3"), ("keycloak", "Keycloak")):
+        if key not in a['measured_workloads']:
+            continue
         row = a["measured_workloads"][key]
         rows.append([label, span(row["cpu_m"]) + "m", span(row["ram_mib"]) + " MiB"])
     p.table(["Workload", "CPU", "RAM"], rows, [.49, .21, .30])
-    p.text("Keycloak RAM exceeds its 512Mi request. Candidate: 768Mi request; validate under load and retain 1Gi limit.", 25, AMBER, True)
-    p.section("CONFIGURED / API + worker + Keycloak")
+    p.text("Compare observed ranges with resource worksheet. Short samples do not establish peak demand or justify reducing reservations.", 25, AMBER, True)
+    p.section("CONFIGURED / API + workers + IAM + storage")
     rows = []
     for key, label in (("baseline", "2 API / baseline"), ("hpa_max", "3 API / HPA max"), ("hpa_max_rolling_surge", "4 API / +1 surge")):
         row = a["application_configured_scenarios"][key]
@@ -155,8 +161,8 @@ def render(directory, assumptions_path):
     draw.rectangle((p.left, bar_y, p.left + p.inner, bar_y + 24), fill="#B7C5BF")
     draw.rectangle((p.left + p.inner * (1 - available), bar_y, p.left + p.inner, bar_y + 24), fill=TEAL)
     p.y += 42
-    p.text("VM CPU busy " + span(a["vm"]["cpu_busy_percent"], 2) + "% across four /proc/stat intervals.", 24)
-    p.text(f"Storage node: requests {reservation['cpu_m']:g}m / {reservation['ram_mib']:g}Mi; at max API surge {surge_request['cpu_m']:g}m / {surge_request['ram_mib']:g}Mi, including other scheduled pods.", 24)
+    p.text("VM CPU busy " + span(a["vm"]["cpu_busy_percent"], 2) + "% across sampled /proc/stat intervals.", 24)
+    p.text(f"Node {storage_node}: requests {reservation['cpu_m']:g}m / {reservation['ram_mib']:g}Mi; max API surge case {surge_request['cpu_m']:g}m / {surge_request['ram_mib']:g}Mi. " + a.get('surge_placement_assumption', ''), 24)
     p.text(f"HPA observed {span(a['hpa_cpu_request_percent'])}% / 70%, minimum 2 retained. {no_requests} K8s containers lack CPU/RAM requests.", 24)
     p.text("Do not add pod usage to k3d node-container usage. Both nodes share one VM; idle headroom is not production throughput or HA proof.", 23, MUTED)
 
@@ -178,31 +184,32 @@ def render(directory, assumptions_path):
             for row in a["finops"]["volume_scenarios"]]
     p.table(["Assumed / month", "Infra / check", "v2 total / mo"], rows, [.37, .33, .30])
     p.text(f"{a['finops']['infra_usd_month']:.2f} ÷ {typical['completed_checks']:,} = ${typical['infra_usd_per_check']:.6f}/check. These volumes are cost scenarios, not measured processing capacity.", 25)
-    p.section("AI fee / deterministic v1 vs projected v2")
+    p.section("AI fee / deterministic + projected provider")
     p.table(["Path", "Tokens in/out", "USD / call"],
             [["Current format engine", "No API call", "$0"],
              ["Full-text LLM (assumed)", "8,000 / 1,000", f"${a['finops']['full_text_llm_usd_per_call']:.6f}"],
              ["Abstract-only (assumed)", "600 / 300", f"${a['finops']['abstract_llm_usd_per_call']:.6f}"]], [.46, .29, .25])
-    p.text(f"{a['finops']['llm_token_cost_reduction_percent']:g}% lower token cost at these assumptions. Groq gpt-oss-20b: $0.075 input / $0.30 output per million tokens.", 24)
-    p.text("No paid LLM call made. Quality, reasoning-token usage, retries and cache hits remain unmeasured.", 23, MUTED)
+    p.text(f"{a['finops']['llm_token_cost_reduction_percent']:.2f}% lower token cost at these assumptions. {assumptions['llm']['model']}: ${assumptions['llm']['input_usd_per_million']} input / ${assumptions['llm']['output_usd_per_million']} output per million tokens.", 24)
+    config = capture['inventory'].get('backend_config', {})
+    p.text(f"Captured AI_MODE={config.get('AI_MODE', 'not captured')}. Mock tokens are synthetic. Provider prices/tokens in this table are assumptions, not a bill.", 23, MUTED)
     p.section("Optimization without harming controls")
     p.text("Keep non-root, JWT/JWKS tenant identity, Secrets, probes and minimum two backend replicas. Retain telemetry and restore controls.", 25, TEAL, True)
     p.text("Use deterministic checks first; bound future abstract-only requests, retries and budget. Prometheus lab retention remains 3 days.", 24)
-    p.text("Multi-node placement requires S3 migration before removing storage pinning. Single control plane, DB and Keycloak remain pilot SPOFs.", 24)
-    p.text("Price sources: digitalocean.com/pricing/{droplets, load-balancers, spaces-object-storage}; console.groq.com/docs/models. Full URLs and exclusions in README + finops-assumptions.json.", 21, MUTED)
+    p.text("S3 API does not prove replicated storage or node-level HA. Single control plane, DB, Garage and Keycloak remain pilot SPOFs.", 24)
+    p.text(f"Price sources: digitalocean.com/pricing/{{droplets, load-balancers, spaces-object-storage}}; console.groq.com/docs/models. Full URLs/exclusions: {assumptions_path.name}.", 21, MUTED)
 
     p = panels[2]
     p.text("03 / RISKS & ROADMAP", 24, TEAL, True)
     p.text("Prioritize what remains", 37, INK, True)
-    p.text("Current implementation: Keycloak OIDC and pg-boss format worker active. Storage local; AI/scope worker pending.", 24, MUTED)
+    p.text(f"Captured storage={config.get('STORAGE_DRIVER', 'not captured')}, AI={config.get('AI_MODE', 'not captured')}. Source changes and deployed image are tracked separately in README.", 24, MUTED)
     risks = [
-        ("R1 / P1 · STORAGE", "RWO local-path pins API + worker to one node; nominal 1Gi is not a filesystem quota.", "Next: Garage/S3, lifecycle + restore, then topology-aware placement."),
+        ("R1 / P1 · STORAGE", "Garage uses one replica and local storage; S3 compatibility is not replicated durability.", "Next: validate lifecycle, object restore and failure boundaries before claiming HA."),
         ("R2 / P1 · IDENTITY", "Direct access grant/demo users and single Keycloak Recreate deployment remain.", "Next: PKCE, production identities, Secret rotation and measured IAM recovery."),
-        ("R3 / P1 · DATABASE", "host.k3d.internal DB (host.docker.internal is Docker Desktop-only) + manual backup. Prior restore evidence predates this schema migration.", "Next: private DB DNS, scheduled off-site backups and a fresh isolated restore drill."),
+        ("R3 / P1 · DATABASE", "host.k3d.internal DB (host.docker.internal is Docker Desktop-only). This capacity run does not verify current-schema restore or scheduled backup.", "Next: private DB DNS, scheduled off-site backups and a fresh isolated restore drill."),
         ("R4 / P1 · ARTIFACTS", "Local registry uses HTTP without authentication; laptop artifact is not a cloud release.", "Next: private TLS registry, same-digest scan and release traceability."),
-        ("R5 / P1 · RESOURCE BUDGETS", f"Keycloak exceeds its RAM request; {no_requests} K8s containers have no CPU/RAM requests; Docker support is uncapped.", "Next: validate 768Mi Keycloak request, DOCX/login load profile, quotas and alerts."),
-        ("R6 / P1 · DELIVERY", "Argo CD is Ready but has no Application in this lab. Capacity rollout was manual.", "Next: align source/tag/digest and prove Healthy/Synced, drift and HPA ownership."),
-        ("R7 / P2 · PRODUCT ROADMAP", "pg-boss format worker exists; scope remains queued without Groq worker. S3/cache/suggester pending.", "Next: storage first, then bounded scope processing, quality checks and cost metering."),
+        ("R5 / P1 · RESOURCE BUDGETS", f"{no_requests} K8s containers have no RAM requests; inspect Docker caps separately. Sample peaks are not production bounds.", "Next: representative DOCX/login/queue profiles and alerts before rightsizing."),
+        ("R6 / P1 · DELIVERY", "Local source, desired image tag and running image can differ; see capture inventory.", "Next: release tested metering migration/image through controlled delivery."),
+        ("R7 / P2 · AI FINOPS", "Mock scope checks do not measure provider tokens, quality or billing. Network failures may leave usage unknown.", "Next: provider trial with verified pricing, reconcile attempts, and document soft quota."),
     ]
     for title, finding, action in risks:
         p.section(title)

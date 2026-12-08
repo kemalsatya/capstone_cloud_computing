@@ -6,7 +6,8 @@ function positiveInt(value, fallback) {
 }
 
 function nonNegativeNumber(value, fallback) {
-    const parsed = Number.parseFloat(value);
+    if (value === undefined || value === null || String(value).trim() === '') return fallback;
+    const parsed = Number(value);
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
@@ -38,8 +39,11 @@ export const env = {
     GROQ_MODEL: process.env.GROQ_MODEL || 'llama-3.1-8b-instant',
     GROQ_BASE_URL: process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1',
     AI_TIMEOUT_MS: positiveInt(process.env.AI_TIMEOUT_MS, 30000),
-    AI_PRICE_IN_PER_1M: nonNegativeNumber(process.env.AI_PRICE_IN_PER_1M, 0),
-    AI_PRICE_OUT_PER_1M: nonNegativeNumber(process.env.AI_PRICE_OUT_PER_1M, 0),
+    AI_MAX_OUTPUT_TOKENS: positiveInt(process.env.AI_MAX_OUTPUT_TOKENS, 512),
+    AI_PRICE_IN_PER_1M: nonNegativeNumber(process.env.AI_PRICE_IN_PER_1M, null),
+    AI_PRICE_OUT_PER_1M: nonNegativeNumber(process.env.AI_PRICE_OUT_PER_1M, null),
+    AI_PRICING_SOURCE: process.env.AI_PRICING_SOURCE || '',
+    AI_PRICING_RETRIEVED_ON: process.env.AI_PRICING_RETRIEVED_ON || null,
     STORAGE_DRIVER: process.env.STORAGE_DRIVER || (process.env.S3_BUCKET ? 's3' : 'local'),
     S3_ENDPOINT: process.env.S3_ENDPOINT || null,
     S3_BUCKET: process.env.S3_BUCKET || null,
@@ -76,6 +80,14 @@ export function assertSafeAiMode() {
 
     if (env.AI_MODE === 'groq' && !env.GROQ_API_KEY) {
         throw new Error('GROQ_API_KEY wajib diisi ketika AI_MODE=groq.');
+    }
+    if (env.AI_MODE === 'groq' && (
+        !Number.isFinite(env.AI_PRICE_IN_PER_1M) || env.AI_PRICE_IN_PER_1M < 0
+        || !Number.isFinite(env.AI_PRICE_OUT_PER_1M) || env.AI_PRICE_OUT_PER_1M < 0
+        || !env.AI_PRICING_SOURCE.trim()
+        || !/^\d{4}-\d{2}-\d{2}$/.test(env.AI_PRICING_RETRIEVED_ON || '')
+    )) {
+        throw new Error('Groq memerlukan tarif input/output eksplisit, AI_PRICING_SOURCE dan AI_PRICING_RETRIEVED_ON (YYYY-MM-DD).');
     }
 }
 

@@ -1,0 +1,11 @@
+{
+  "started_at": "2026-12-07T15:50:21.681627+00:00",
+  "finished_at": "2026-12-07T15:50:27.622461+00:00",
+  "database": "journalfit",
+  "method": "pg_dump -Fc; pg_restore --list validates archive readability",
+  "path_local_gitignored": "evidence/reliability-recovery/backup_m08_20261207/journalfit.dump",
+  "bytes": 81400,
+  "sha256": "9f506574c66eb4039e6140322aed3ac43855f4e04e19f99622bdfc14d60bc177",
+  "archive_list_exit_code": 0,
+  "limitation": "Safety backup before additive migration; archive listing is not restore verification."
+}

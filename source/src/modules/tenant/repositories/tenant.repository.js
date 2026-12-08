@@ -245,11 +245,12 @@ export const tenantRepository = {
             `SELECT
                 COALESCE(SUM(tokens_in), 0) AS tokens_in,
                 COALESCE(SUM(tokens_out), 0) AS tokens_out,
-                COALESCE(SUM(est_cost_usd), 0) AS est_cost_usd
-             FROM check_results
+                COALESCE(SUM(est_cost_usd), 0) AS est_cost_usd,
+                COUNT(*) FILTER (WHERE NOT usage_known) AS unknown_usage_attempts,
+                COALESCE(SUM(tokens_in + tokens_out) FILTER (WHERE usage_kind = 'mock'), 0) AS mock_tokens
+             FROM ai_usage_accounting
              WHERE tenant_id = $1
-               AND check_type = 'scope'
-               AND finished_at >= date_trunc('month', now())`,
+                AND accounted_at >= date_trunc('month', now())`,
             [tenantId]
         );
 
@@ -258,6 +259,8 @@ export const tenantRepository = {
             tokens_in: Number(row.tokens_in || 0),
             tokens_out: Number(row.tokens_out || 0),
             est_cost_usd: Number(row.est_cost_usd || 0),
+            unknown_usage_attempts: Number(row.unknown_usage_attempts || 0),
+            mock_tokens: Number(row.mock_tokens || 0),
         };
     },
 };

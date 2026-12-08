@@ -1,5 +1,7 @@
 # Draft Laporan Akhir — Bab 10–12
 
+> **Revisi terbaru (2026-12-07):** gunakan [Bab 10–12 M08 terbaru](M08-refresh-20261207.md#bab-10--capacity--finops). Isi November di bawah dipertahankan sebagai dokumen historis; pernyataan AI/S3 masih roadmap bukan status implementasi terkini.
+
 **Proyek:** JournalFit, Tim 7 · **Kontributor:** RafaelKyKy / Paket C
 
 **Status:** draft untuk diintegrasikan ke `final-report.pdf` tim.
