@@ -29,33 +29,86 @@
 
 ---
 
-## 3. Cara Pakai Automation Semua Sekaligus (Full E2E + Post-Evidence)
+## 3. Panduan Step-by-Step Menjalankan Demo (Public Quickstart)
+
+Jalankan seluruh perintah berikut dari root repositori (`capstone_cloud_computing/`) menggunakan **Git Bash** (Windows) atau **Bash** (Linux/macOS).
 
 ### Prasyarat
 1. **Docker Desktop** menyala (`docker info` berhasil).
-2. **Port `8000` bebas** di host (cek: `netstat -ano | findstr :8000`).
-3. Tool tersedia: `git`, `node` (v22), `docker`, `curl`, `kubectl`, `k3d`, `python`, dan Git Bash (`C:\Program Files\Git\bin\bash.exe`).
+2. **Port lokal tersedia:** `8000` (API), `8081` (Keycloak), `8088` (k3d Ingress), `8082` (Argo CD), `9090` (Prometheus), `3000` (Grafana).
+3. Tool tersedia: `git`, `node` (v22+), `docker`, `curl`, `jq`, `kubectl`, `k3d`, dan `bash`.
 
-### A. Jalankan Semua Tahap Live E2E (M0–M7 + Trivy)
-Jalankan dari Windows Command Prompt (`cmd.exe`):
-
-```bat
-cd /d "C:\Users\liaur\Documents\Tugas-Tugas Kuliah\Semester Ganjil\Semester 5\CloudComputing\Project CloudComputing\capstone_cloud_computing"
-"C:\Program Files\Git\bin\bash.exe" automation/scripts/e2e-milestone-test.sh --with-trivy
+### Step 1 — Cek Environment & Nyalakan Layanan Dasar
+```bash
+cp -n .env.example .env
+bash automation/scripts/doctor.sh
+docker compose --profile ci-cd --profile observability up -d
 ```
 
-**Opsi Flag yang Didukung:**
+### Step 2 — Uji Aplikasi, Swagger UI & Keycloak JWT (`03` & `06`)
+1. Buka **Swagger UI** di `http://localhost:8000/docs` (atau via K8s Ingress: `http://journalfit.localhost:8088/docs`).
+2. Buka **Keycloak** di `http://localhost:8081` (atau `http://keycloak.localhost:8088`) — realm `journalfit` sudah terimpor otomatis.
+3. Verifikasi negative authorization & isolasi lintas-tenant (`401`, `403`, `404`, `200`):
+```bash
+bash automation/scripts/tests/test-milestone-06-security.sh
+```
+
+### Step 3 — Verifikasi Kluster Kubernetes, Ingress & HPA (`04` & `09`)
+```bash
+# Cek node, pod, service, ingress, PVC, dan HPA
+kubectl --context k3d-capstone get nodes
+kubectl --context k3d-capstone -n default get deploy,pods,svc,ingress,pvc,hpa
+
+# Cek health endpoint melalui Traefik Ingress (:8088)
+curl -i -H "Host: journalfit.localhost" http://localhost:8088/health/live
+curl -i -H "Host: journalfit.localhost" http://localhost:8088/health/ready
+
+# Opsional: uji beban HPA 10.000 request (scale-up 2 -> 3 pod)
+bash automation/scripts/tests/test-milestone-04-platform-k8s.sh --with-load-test
+```
+
+### Step 4 — Demo GitOps Argo CD: Drift, Sync & Rollback (`05`)
+```bash
+# 1. Jalankan port-forward Argo CD UI di terminal terpisah, lalu buka https://localhost:8082
+kubectl --context k3d-capstone port-forward svc/argocd-server -n argocd 8082:443
+
+# 2. Ambil password admin awal (jangan tampilkan saat rekam layar)
+kubectl --context k3d-capstone -n argocd get secret argocd-initial-admin-secret \
+  -o jsonpath="{.data.password}" | base64 -d && echo
+
+# 3. Uji drift detection & self-heal otomatis (atau jalankan simulasi rollback)
+bash automation/scripts/tests/test-milestone-05-cicd-gitops.sh --with-drift-test
+bash automation/scripts/simulate-rollback.sh
+```
+
+### Step 5 — Observability, Backup/Restore & Verifikasi ADR (`07`, `08`, `10`)
+- **Prometheus:** `http://localhost:9090/targets` (pastikan target `UP`).
+- **Grafana:** `http://localhost:3000` (dashboard SLO JournalFit siap pakai).
+- **Backup & Restore PostgreSQL (terisolasi):**
+```bash
+bash automation/scripts/tests/test-milestone-08-reliability.sh
+```
+- **Verifikasi ADR-001 s.d. ADR-009:**
+```bash
+bash automation/scripts/tests/test-milestone-10-adr.sh
+```
+
+### Step 6 — Automation Penuh Sekaligus (Full E2E + Semua Milestone `01`–`11`)
+```bash
+# Jalankan seluruh tahap Live E2E (M0–M7 + Trivy image scan)
+bash automation/scripts/e2e-milestone-test.sh --with-trivy
+
+# Jalankan seluruh suite pengujian modular per milestone (01–11)
+bash automation/scripts/tests/run-milestone-tests.sh all
+```
+
+**Opsi Flag `e2e-milestone-test.sh`:**
 - `--with-trivy` : aktifkan pemindaian kerentanan image (`HIGH,CRITICAL`).
 - `--skip-k8s` : lewati sinkronisasi & verifikasi live kluster `k3d`.
 - `--skip-argocd` : lewati instalasi/cek Argo CD.
 - `--skip-observability` : lewati aktivasi Prometheus & Grafana.
 - `--keep-backup` : simpan berkas `.sql` hasil uji backup.
 - `--cleanup` : matikan stack Docker Compose otomatis setelah selesai.
-
-### B. Jalankan Semua Pengujian Operasional & Verifikasi Per Milestone (`01`–`11`)
-```bat
-"C:\Program Files\Git\bin\bash.exe" automation/scripts/tests/run-milestone-tests.sh all --allow-pending
-```
 
 ---
 

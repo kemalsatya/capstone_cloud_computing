@@ -2,11 +2,11 @@
 
 **Milestone:** M1 — Architecture Baseline  
 **Berkas Model & Capture ArchiMate 3.2 (Pure Archi 5.0):**
-- 📐 Native Archi Model: [journalfit-architecture.archimate](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/architecture/journalfit-architecture.archimate)
-- 🖼️ View 1 — Motivation View: [images/01-motivation-view.png](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/architecture/images/01-motivation-view.png)
-- 🖼️ View 2 — Layered View: [images/02-layered-view.png](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/architecture/images/02-layered-view.png)
-- 🖼️ View 3 — Application Cooperation View: [images/03-application-cooperation-view.png](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/architecture/images/03-application-cooperation-view.png)
-- 🖼️ View 4 — Technology & Trust Boundaries View: [images/04-technology-trust-boundaries.png](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/architecture/images/04-technology-trust-boundaries.png)
+- 📐 Native Archi Model: [journalfit-architecture.archimate](./journalfit-architecture.archimate)
+- 🖼️ View 1 — Motivation View: [images/01-motivation-view.png](./images/01-motivation-view.png)
+- 🖼️ View 2 — Layered View: [images/02-layered-view.png](./images/02-layered-view.png)
+- 🖼️ View 3 — Application Cooperation View: [images/03-application-cooperation-view.png](./images/03-application-cooperation-view.png)
+- 🖼️ View 4 — Technology & Trust Boundaries View: [images/04-technology-trust-boundaries.png](./images/04-technology-trust-boundaries.png)
 
 ---
 
@@ -50,17 +50,17 @@ Diagram arsitektur JournalFit disusun mengikuti standar resmi **The Open Group A
 | **Business** | Author (Penulis) | `Business Actor` | Pengguna yang mengunggah naskah (user `author.a`, `author.b`). |
 | **Business** | Journal Editor | `Business Actor` | Pengelola jurnal yang meninjau laporan & mengonfigurasi aturan (`editor.a`). |
 | **Business** | Pre-Submission Compliance Lifecycle | `Business Process` | Alur bisnis 4 langkah dari login hingga unduh laporan perbaikan naskah. |
-| **Application** | Traefik Ingress Gateway | `Application Interface` | [deployment/ingress.yaml](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/deployment/ingress.yaml) (Host: `journalfit.localhost` & `keycloak.localhost`). |
-| **Application** | Keycloak OIDC Provider | `Application Component` | [deployment/keycloak/deployment.yaml](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/deployment/keycloak/deployment.yaml) (Realm `journalfit`, client `journalfit-app`). |
-| **Application** | Auth & Claims Middleware | `Application Component` | [source/src/common/middlewares/auth.js](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/source/src/common/middlewares/auth.js) (Validasi RS256 JWKS & klaim `tenant_id`). |
-| **Application** | DOCX Parser & Rule Engine | `Application Component` | [source/src/modules/manuscripts/services/manuscript.service.js](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/source/src/modules/manuscripts/services/manuscript.service.js) (Parser `mammoth`, cek batas kata/abstrak). |
+| **Application** | Traefik Ingress Gateway | `Application Interface` | [deployment/ingress.yaml](../deployment/ingress.yaml) (Host: `journalfit.localhost` & `keycloak.localhost`). |
+| **Application** | Keycloak OIDC Provider | `Application Component` | [deployment/keycloak/deployment.yaml](../deployment/keycloak/deployment.yaml) (Realm `journalfit`, client `journalfit-app`). |
+| **Application** | Auth & Claims Middleware | `Application Component` | [source/src/common/middlewares/auth.js](../source/src/common/middlewares/auth.js) (Validasi RS256 JWKS & klaim `tenant_id`). |
+| **Application** | DOCX Parser & Rule Engine | `Application Component` | [source/src/modules/manuscripts/services/manuscript.service.js](../source/src/modules/manuscripts/services/manuscript.service.js) (Parser `mammoth`, cek batas kata/abstrak). |
 | **Application** | Bearer JWT Access Token | `Data Object` | Token bertanda tangan digital RS256 berisi klaim identitas resmi. |
 | **Application** | Format Rule Template | `Data Object` | Tabel PostgreSQL `format_rule_templates` (aturan spesifik per tenant). |
 | **Technology** | `k3d-capstone-agent-0` | `Node` | Worker node k3d berbasis containerd tempat pod dijalankan. |
-| **Technology** | Pod `journalfit-backend` | `System Software` | 2–3 pod HPA ([deployment/deployment.yaml](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/deployment/deployment.yaml)), `UID 10001`, `drop ALL`. |
-| **Technology** | Pod `keycloak` | `System Software` | 1 pod Recreate ([deployment/keycloak/deployment.yaml](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/deployment/keycloak/deployment.yaml)), `UID 1000`. |
-| **Technology** | PVC `journalfit-uploads` | `Artifact (Storage)` | 1Gi `local-path` RWO ([deployment/pvc.yaml](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/deployment/pvc.yaml)) dimount ke `/app/uploads`. |
-| **Technology** | PostgreSQL 17 Container | `System Software` | [docker-compose.yml](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/docker-compose.yml) melayani database `journalfit` dan `keycloak`. |
+| **Technology** | Pod `journalfit-backend` | `System Software` | 2–3 pod HPA ([deployment/deployment.yaml](../deployment/deployment.yaml)), `UID 10001`, `drop ALL`. |
+| **Technology** | Pod `keycloak` | `System Software` | 1 pod Recreate ([deployment/keycloak/deployment.yaml](../deployment/keycloak/deployment.yaml)), `UID 1000`. |
+| **Technology** | PVC `journalfit-uploads` | `Artifact (Storage)` | 1Gi `local-path` RWO ([deployment/pvc.yaml](../deployment/pvc.yaml)) dimount ke `/app/uploads`. |
+| **Technology** | PostgreSQL 17 Container | `System Software` | [docker-compose.yml](../docker-compose.yml) melayani database `journalfit` dan `keycloak`. |
 | **Technology** | Argo CD Controller | `System Software` | Operator GitOps mengawasi perubahan manifest di Git dan melakukan auto-sync ke kluster. |
 
 ---
@@ -82,5 +82,5 @@ Diagram arsitektur JournalFit disusun mengikuti standar resmi **The Open Group A
 
 ## 4. Cara Meninjau & Menggunakan Model ArchiMate
 
-1. **Buka di Aplikasi Archi:** Buka berkas [journalfit-architecture.archimate](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/architecture/journalfit-architecture.archimate) menggunakan Archi 5.0 (`File -> Open...`), lalu buka keempat diagram pada folder `Views`.
+1. **Buka di Aplikasi Archi:** Buka berkas [journalfit-architecture.archimate](./journalfit-architecture.archimate) menggunakan Archi 5.0 (`File -> Open...`), lalu buka keempat diagram pada folder `Views`.
 2. **Gambar Capture Langsung:** Hasil ekspor langsung dari Archi tersedia di folder `architecture/images/` dan tergabung pada `02_evidence.jpg`.
