@@ -2,7 +2,6 @@
 
 - **Status:** Accepted
 - **Tanggal:** 2026-11-10
-- **Penanggung Jawab:** Anggota 3 (CI/CD & GitOps Delivery)
 
 ## Context
 Memisahkan tahap integrasi kode (CI) dan tahap pengiriman ke runtime kluster (CD) agar setiap perubahan di runtime terlacak ke commit Git spesifik dan bebas dari *configuration drift*.

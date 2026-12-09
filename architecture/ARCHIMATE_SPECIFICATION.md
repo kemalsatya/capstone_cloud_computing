@@ -1,7 +1,6 @@
 # Spesifikasi Arsitektur ArchiMate 3.2 — JournalFit Platform (Tim 7)
 
 **Milestone:** M1 — Architecture Baseline  
-**Penanggung Jawab:** Anggota 1 & Anggota 2 (Ditinjau oleh Seluruh Tim)  
 **Berkas Model & Capture ArchiMate 3.2 (Pure Archi 5.0):**
 - 📐 Native Archi Model: [journalfit-architecture.archimate](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/architecture/journalfit-architecture.archimate)
 - 🖼️ View 1 — Motivation View: [images/01-motivation-view.png](file:///C:/Users/liaur/Documents/Tugas-Tugas%20Kuliah/Semester%20Ganjil/Semester%205/CloudComputing/Project%20CloudComputing/capstone_cloud_computing/architecture/images/01-motivation-view.png)

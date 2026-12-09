@@ -1,8 +1,6 @@
 # 06 - Security (JWT Keycloak, Tenant Isolation, Secret & Trivy)
 
 **Milestone:** M6 — Security (Bobot Rubrik: 10%)
-**Penanggung Jawab Utama (Lead):** Anggota 4
-**Pendukung Teknis:** Anggota 1 (Auth/Tenant), Anggota 3 (CI Trivy)
 **Berkas Bukti:** `06_evidence.jpg`, `negative-authorization-test.txt`,
 `negative-authorization-test-k8s.txt`, `trivy-scan.txt`
 
@@ -13,7 +11,7 @@
 | Field | Detail |
 | :--- | :--- |
 | **Scope** | Uji JWT Keycloak live (`401`/`404`/`403`/`200`), isolasi tenant, RBAC, pengabaian `X-Tenant-ID` palsu, audit secret, hardening container, dan Trivy scan image demo `localhost:5001/journalfit-backend:0c2cf92`. |
-| **Owner** | Anggota 4 (eksekusi Paket A, audit secret/Trivy), Anggota 1 (middleware auth/tenant), Anggota 3 (CI Trivy). |
+| **Owner** | Tim 7 (JournalFit) |
 | **Source / Version** | Branch `feat/m2-paket-a-kemalsatya` commit `6fa1bcc`; image `localhost:5001/journalfit-backend:0c2cf92`; realm `deployment/keycloak/realm-journalfit.json`; tests `source/tests/auth.test.js`, `source/tests/openapi-tenant-restrictions.test.js`. |
 | **Timestamp** | 2026-11-23. Capture Compose `08:53 WIB`; capture K8s `10:20 WIB`; Trivy scan `10:36 WIB`. |
 | **Method** | (1) `curl` JWT live ke Compose dan K8s: tanpa token, token rusak, cross-tenant, RBAC, header spoof, dan akses sah. (2) `git check-ignore`/`git ls-files` + inspeksi `securityContext`. (3) `kubectl exec ... -- id`. (4) Trivy image scan `HIGH,CRITICAL`. |
@@ -28,9 +26,9 @@
 
 | Sub-Tugas | Pemilik | Verifikasi |
 | :--- | :--- | :--- |
-| **6.1 JWT Positive & Negative Auth** | Anggota 4, dibantu Anggota 1 | Enam kasus live: `401` tanpa token, `401` token rusak, `404` cross-tenant, `403` RBAC, `200` header spoof/akses sah. Log: `negative-authorization-test.txt` dan `negative-authorization-test-k8s.txt`. |
-| **6.2 Secret & Container Hardening** | Anggota 4, dibantu Anggota 2 | `.gitignore` memblokir `.env`/key/secret manifest; `deployment/secret.example.yaml` tersedia; `secretKeyRef`; `runAsNonRoot`, UID 10001/1000, `allowPrivilegeEscalation: false`, `drop: ALL`, `automountServiceAccountToken: false`. |
-| **6.3 Trivy Scan & Risk Interpretation** | Anggota 4, dibantu Anggota 3 | Scan image demo `0c2cf92`; output di `trivy-scan.txt`; tabel remediasi di bawah. |
+| **6.1 JWT Positive & Negative Auth** | Tim 7 | Enam kasus live: `401` tanpa token, `401` token rusak, `404` cross-tenant, `403` RBAC, `200` header spoof/akses sah. Log: `negative-authorization-test.txt` dan `negative-authorization-test-k8s.txt`. |
+| **6.2 Secret & Container Hardening** | Tim 7 | `.gitignore` memblokir `.env`/key/secret manifest; `deployment/secret.example.yaml` tersedia; `secretKeyRef`; `runAsNonRoot`, UID 10001/1000, `allowPrivilegeEscalation: false`, `drop: ALL`, `automountServiceAccountToken: false`. |
+| **6.3 Trivy Scan & Risk Interpretation** | Tim 7 | Scan image demo `0c2cf92`; output di `trivy-scan.txt`; tabel remediasi di bawah. |
 
 ---
 

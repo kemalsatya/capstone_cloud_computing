@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # install-argocd.sh - Memasang Argo CD dan menghubungkan repositori GitOps
-# Digunakan oleh: Anggota 2 & Anggota 3
 # ==============================================================================
 set -euo pipefail
 

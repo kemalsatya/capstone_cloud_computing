@@ -2,7 +2,6 @@
 
 - **Status:** Accepted
 - **Tanggal:** 2026-11-10
-- **Penanggung Jawab:** Anggota 2 (Platform & Kubernetes)
 
 ## Context
 Aplikasi harus dideploy secara deklaratif di Kubernetes dengan kontrol keamanan kontainer yang ketat, namun harus mampu berjalan stabil bersama komponen observability & GitOps pada lingkungan Docker Desktop Windows.

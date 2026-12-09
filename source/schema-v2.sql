@@ -100,7 +100,7 @@ CREATE TABLE IF NOT EXISTS findings (
 CREATE INDEX IF NOT EXISTS idx_findings_check_result ON findings (check_result_id);
 
 -- =============================================================================
--- SEED untuk pengujian isolasi tenant (Anggota 1 & 4)
+-- SEED untuk pengujian isolasi tenant
 -- =============================================================================
 INSERT INTO tenants (id, name, aim_scope) VALUES
     ('tenant-a', 'Jurnal Tenant A', 'Contoh aim and scope: ilmu komputer, sistem informasi, dan cloud computing.'),

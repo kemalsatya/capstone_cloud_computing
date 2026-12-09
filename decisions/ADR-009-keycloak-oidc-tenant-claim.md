@@ -2,7 +2,6 @@
 
 - **Status:** Accepted
 - **Tanggal:** 2026-11-20
-- **Penanggung Jawab:** Anggota 1 (Auth Middleware & Schema), Anggota 2 (Keycloak K8s Deployment), Anggota 3 (E2E & CI Integration)
 
 ## Context
 Pada tahap awal MVP, autentikasi mengandalkan header `X-Tenant-ID` dan endpoint mock token (`/api/auth/token`). Pendekatan ini rentan terhadap *spoofing* header di lingkungan produksi publik, tidak memvalidasi tanda tangan kriptografis, dan tidak memisahkan siklus hidup identitas pengguna dari aplikasi bisnis. Sistem membutuhkan Identity Provider (IdP) terpusat berbasis OpenID Connect (OIDC) yang mampu membawa identitas tenant dan role pengguna secara aman tanpa membebani basis data aplikasi dengan manajemen password.

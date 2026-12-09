@@ -1,7 +1,7 @@
 # Evidence 05: CI/CD & GitOps Delivery Pipeline
 
 **Scope**: Otomasi pengiriman aplikasi (*delivery automation*), verifikasi kode otomatis di CI, pembuatan *immutable container artifact* (tag SHA-7), sinkronisasi GitOps Argo CD, dan pengujian *rollback* rilis.  
-**Owner**: Anggota 3 (Liaurentino)  
+**Owner**: Tim 7 (Liaurentino)  
 **Source / Commit**: `main` (`2dc3593` / riwayat rilis `a8923ea`)  
 **Timestamp**: 2026-11-10T14:45:00+07:00 (Diselaraskan: 2026-11-22)  
 
@@ -12,7 +12,7 @@
 | Field | Detail |
 | :--- | :--- |
 | **Scope** | Pipeline CI otomatis (GitHub Actions / Gitea), pembangunan image immutable bertag SHA-7, sinkronisasi GitOps Argo CD, serta pengujian rollback rilis. |
-| **Owner** | Anggota 3 (Liaurentino) |
+| **Owner** | Tim 7 (JournalFit) |
 | **Source / Version** | `.github/workflows/ci.yaml`, `.gitea/workflows/ci.yml`, `automation/argocd/application.yaml`, `automation/scripts/build-and-tag.sh`, `automation/scripts/simulate-rollback.sh`. |
 | **Timestamp** | 2026-11-10 s.d. 2026-11-22 |
 | **Method** | (1) Trigger CI pipeline (`npm test` + Trivy scan); (2) Build & push image bertag SHA-7 via `build-and-tag.sh`; (3) Sinkronisasi aplikasi di Argo CD (`Synced & Healthy`); (4) Kasus uji rollback rilis via `bash automation/scripts/simulate-rollback.sh`. |

@@ -2,7 +2,6 @@
 
 - **Status:** Accepted
 - **Tanggal:** 2026-11-10
-- **Penanggung Jawab:** Anggota 2 (Platform & Kubernetes)
 
 ## Context
 Endpoint `POST /api/manuscripts/upload` menyimpan dokumen `.docx` di `/app/uploads`, sementara Deployment menjalankan 2–3 replika pod untuk ketersediaan tinggi dan *rolling update* (`maxUnavailable: 0`). File yang diunggah oleh Pod A harus tetap terbaca oleh Pod B atau pod pengganti jika salah satu pod mati.

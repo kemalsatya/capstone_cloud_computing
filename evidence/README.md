@@ -8,7 +8,7 @@ Dokumen ini mengintegrasikan seluruh artefak bukti operasional sistem JournalFit
 
 Ruang lingkup: Pembuktian alur kerja bisnis utama, pemrosesan berkas naskah jurnal, evaluasi aturan format, dan persistensi data multi-tenant pada basis data relasional.
 
-Penanggung jawab: Anggota 1  
+Penanggung jawab: Tim 7  
 Basis data: PostgreSQL 17  
 Berkas bukti: `application-data/03_evidence.jpg`
 
@@ -24,7 +24,7 @@ Berkas bukti: `application-data/03_evidence.jpg`
 
 Ruang lingkup: Orkestrasi kontainer, deklarasi manifes beban kerja, eksposur layanan melalui Ingress, probe kesehatan, dan pembatasan sumber daya komputasi.
 
-Penanggung jawab: Anggota 2  
+Penanggung jawab: Tim 7  
 Platform: Kluster k3d atau k3s pada Docker lokal  
 Berkas bukti: `platform/04_evidence.jpg`
 
@@ -44,7 +44,7 @@ Berkas bukti: `platform/04_evidence.jpg`
 
 Ruang lingkup: Otomasi pengujian kode sumber, penerbitan artefak kontainer berlabel hash commit pendek, rekonsiliasi deklaratif GitOps, dan pembuktian pemulihan rilis.
 
-Penanggung jawab: Anggota 3  
+Penanggung jawab: Tim 7  
 Alat: GitHub Actions, Registry OCI lokal, Argo CD v3.5.6  
 Berkas bukti: `delivery/05_evidence.jpg`
 
@@ -60,7 +60,7 @@ Berkas bukti: `delivery/05_evidence.jpg`
 
 Ruang lingkup: Telemetri metrik operasional beban kerja, dasbor pemantauan visual, serta penetapan indikator dan target keandalan layanan.
 
-Penanggung jawab: Anggota 4  
+Penanggung jawab: Tim 7  
 Alat: Prometheus, Grafana  
 Berkas bukti: `observability/07_evidence.jpg`
 

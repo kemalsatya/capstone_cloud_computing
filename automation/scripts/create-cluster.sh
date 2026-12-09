@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # create-cluster.sh - Membuat cluster k3d terintegrasi untuk JournalFit
-# Digunakan oleh: Anggota 2 (Platform & K8s)
 # ==============================================================================
 set -euo pipefail
 

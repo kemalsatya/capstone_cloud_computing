@@ -2,7 +2,6 @@
 # ==============================================================================
 # setup-keycloak.sh - Prepare the shared PostgreSQL database and Kubernetes
 # Secrets required by the Keycloak deployment.
-# Owner: Anggota 2 (Platform) with Anggota 1 (Database) / Anggota 4 (Secrets)
 # ==============================================================================
 set -euo pipefail
 

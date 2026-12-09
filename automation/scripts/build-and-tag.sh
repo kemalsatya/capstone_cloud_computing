@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Skrip pembantu build, tag, dan (opsional) push immutable image (Anggota 3)
+# Skrip pembantu build, tag, dan (opsional) push immutable image
 PUSH_IMAGE=false
 if [[ "${1:-}" == "--push" ]]; then
   PUSH_IMAGE=true

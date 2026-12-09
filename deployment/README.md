@@ -3,7 +3,7 @@
 Manifest ini mengadaptasi template dosen sesuai
 [baseline sementara integrasi](INTEGRATION_CONTRACT.md). Status: render lokal dan
 server dry-run lulus pada cluster capstone. Setelah pengguna mengizinkan inisialisasi
-lokal dari schema.sql Anggota 1, database siap dan deployment manual awal berhasil:
+lokal dari schema.sql Tim 7, database siap dan deployment manual awal berhasil:
 dua replica Ready, PVC Bound, health HTTP 200, upload DOCX HTTP 201 dan laporan HTTP 200.
 
 Source Dockerfile terbaru di branch adalah Node 22 Alpine, sudah diuji kandidat
@@ -119,7 +119,7 @@ hasil ini belum membuktikan workload aplikasi bisa berjalan.
 
 ## Prasyarat deployment tahap D
 
-- Context harus `k3d-capstone`; namespace aplikasi `default`, mengikuti Anggota 3.
+- Context harus `k3d-capstone`; namespace aplikasi `default`, mengikuti Tim 7.
   Namespace default bawaan cluster tidak dikelola atau dihapus melalui manifest.
   Cluster baru sudah
   tersedia dan kedua node Ready. Kubeconfig khusus cluster ini memakai
@@ -129,7 +129,7 @@ hasil ini belum membuktikan workload aplikasi bisa berjalan.
 - Beri label `journalfit-storage=uploads` pada tepat satu node yang dipilih untuk
   penyimpanan. Semua replica dijadwalkan di node tersebut untuk berbagi PVC lokal.
   Tanpa label, pod akan Pending. Izin tulis volume harus dibuktikan dengan UID 10001.
-- Buat database journalfit dan enam tabel melalui koordinasi Anggota 1. Buktikan
+- Buat database journalfit dan enam tabel melalui koordinasi Tim 7. Buktikan
   koneksi dari pod ke host.k3d.internal:5432. Readiness SELECT 1 tidak memeriksa tabel.
   Langkah ini sudah dilakukan menggunakan schema.sql tanpa perubahan pada 2026-11-10;
   jangan menginisialisasi ulang atau menimpa database yang sudah berisi data uji.
@@ -145,7 +145,7 @@ hasil ini belum membuktikan workload aplikasi bisa berjalan.
 - Siapkan Secret runtime `journalfit-backend-secret`, key `DB_PASSWORD`, dalam
   namespace default. Tidak ada Secret berisi credential dalam konfigurasi ini.
 - Artifact source commit `3bdf305d106c` sudah dibangun dan dipublikasikan dengan
-  tag pendek `3bdf305`, mengikuti SHA 7 karakter Anggota 3.
+  tag pendek `3bdf305`, mengikuti SHA 7 karakter Tim 7.
   `images[].newTag` dalam kustomization.yaml kini merujuk tag itu. Digest registry
   dan image yang ditarik probe cluster sama:
   `sha256:a441538a80ffd8f2fad9e29b17ec9c3872f851bba8d8eb01c55674fdba9ccc95`.
@@ -162,9 +162,9 @@ kubectl --context k3d-capstone apply -k ./deployment
 Perintah apply di atas dijalankan pada tahap D setelah database siap. Setelah Argo CD aktif,
 perubahan runtime mengikuti repository GitOps; CI tidak menjalankan kubectl apply.
 Namespace default, tag SHA7, dan sumber Argo GitHub repository aplikasi path
-deployment/ sudah disesuaikan ke branch Anggota 3. Aktivasi Argo/CI belum diuji;
+deployment/ sudah disesuaikan ke branch Tim 7. Aktivasi Argo/CI belum diuji;
 perintah npm test Node 20 dan pembaruan tag desired state memerlukan tindak lanjut
-Anggota 1/3. Tidak ada push atau perubahan pipeline pada langkah penyelarasan ini.
+Tim 7/3. Tidak ada push atau perubahan pipeline pada langkah penyelarasan ini.
 
 Data DOCX disalin ke PVC namespace default dengan checksum yang cocok, dan layanan
 di namespace default telah diverifikasi. Workload lama capstone diskalakan ke nol;

@@ -2,7 +2,6 @@
 
 - **Status:** Accepted
 - **Tanggal:** 2026-11-10
-- **Penanggung Jawab:** Anggota 4 (Security, Ops & Recovery) & Anggota 3 (CI/CD)
 
 ## Context
 Kredensial database (`DB_PASSWORD`), token akses, dan artefak build berisiko bocor jika ditanam di Git atau manifest Deployment, serta image base OS dapat memiliki kerentanan CVE kritis.

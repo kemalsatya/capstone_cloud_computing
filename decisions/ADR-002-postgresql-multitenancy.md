@@ -2,7 +2,6 @@
 
 - **Status:** Accepted
 - **Tanggal:** 2026-11-09
-- **Penanggung Jawab:** Anggota 1 (Application & Data)
 
 ## Context
 Guideline mewajibkan aplikasi bersifat *multi-tenant* atau memiliki isolasi penyewa yang terbukti melalui *negative isolation test* (Section 7.1). JournalFit melayani lebih dari satu pengelola jurnal (`tenant-a`, `tenant-b`) dengan template aturan format dan daftar naskah masing-masing.

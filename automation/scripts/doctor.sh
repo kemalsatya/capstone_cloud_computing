@@ -30,7 +30,7 @@ check "NPM" npm --version
 check "cURL" curl --version
 
 echo
-echo "[2/4] Pengecekan Tool K8s & GitOps (Anggota 2 & 3):"
+echo "[2/4] Pengecekan Tool K8s & GitOps:"
 check "kubectl" kubectl version --client
 check "k3d" k3d version
 

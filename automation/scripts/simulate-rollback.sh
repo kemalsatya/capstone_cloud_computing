@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Skrip simulasi rollback rilis (Anggota 3)
+# Skrip simulasi rollback rilis
 APP_NAME="journalfit-backend"
 NAMESPACE="${NAMESPACE:-default}"
 

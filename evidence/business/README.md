@@ -1,7 +1,6 @@
 # 01 - Business Case & Cloud Rationale
 
 **Milestone:** M0 — Case Proposal (Bobot Rubrik: 10%)  
-**Penanggung Jawab:** Anggota 1 & Seluruh Tim (Tim 7)  
 **Berkas Bukti Target:** `01_evidence.jpg`
 
 ---
@@ -11,7 +10,7 @@
 | Field | Detail |
 | :--- | :--- |
 | **Scope** | Justifikasi masalah bisnis akademik (*desk rejection* dan inefisiensi editorial), analisis pemangku kepentingan (*Authors*, *Journal Editors*, *Publishers*), alur transaksi utama (*core business workflow*), justifikasi adopsi karakteristik komputasi awan, evaluasi alternatif solusi yang ditolak, serta penetapan indikator keberhasilan (*success criteria*). |
-| **Owner** | Anggota 1 (Penyusunan use-case, entity model, & alur bisnis naskah) didukung seluruh anggota Tim 7 (Penilaian kelaikan cloud-native & keselarasan rubrik capstone). |
+| **Owner** | Tim 7 (JournalFit) |
 | **Source / Version** | `JournalFit_Konsep_Proyek_M0_M1.docx`, `PRD_JournalFit_v0.1.md`, `source/src/modules/` (`manuscripts`, `parser`, `rules`, `ai`, `storage`, `tenant`, `workers`), `decisions/ADR-001` s.d. `ADR-009`, commit `main` (`f2f81bf`). |
 | **Timestamp** | Proposal M0: 2026-11-09 \| Pemutakhiran baseline M2: 2026-11-22 \| Sinkronisasi PR #20 (Scope AI & Garage S3): 2026-12-02 |
 | **Method** | Analisis kebutuhan domain penerbitan ilmiah, pemodelan proses bisnis (*BPMN/flow chart*), studi komparasi kelayakan platform (*SaaS vs Single-Tenant VM vs Cloud-Native Multi-Tenant*), serta pengujian transaksi naskah nyata pada lingkungan k3d. |
