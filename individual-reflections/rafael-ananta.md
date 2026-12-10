@@ -14,8 +14,6 @@
 
 **Branch refleksi:** `individual-reflection`
 
-**Status:** draft lengkap berdasarkan artefak repositori, riwayat Git, dan verifikasi runtime; penyusunan dibantu AI dan perlu ditinjau pemilik sebelum pengumpulan.
-
 Refleksi ini menggabungkan pembaruan GitHub pada commit `17adcdf` dengan pekerjaan M08 di commit `af9a409`. Catatan 23 November, pengujian platform sebelumnya, dan capture 7 Desember tetap dibedakan berdasarkan waktunya. Nomor milestone berbeda dari nomor evidence: **M03 adalah Evidence 04**, sedangkan **M08 adalah Evidence 09**. Acuan cakupan refleksi adalah [Final Capstone Project Guideline](../reference-docs/Cloud_Computing_Final_Capstone_Project_Guideline.pdf), terutama §9, §10, dan §12H.
 
 ## 1. Kontribusi dan bukti
@@ -75,13 +73,13 @@ Request Keycloak 768 MiB adalah kandidat untuk diuji dengan login burst dan cold
 
 ## 4. Rencana perbaikan
 
-| Prioritas | Perbaikan yang saya rencanakan | Ukuran keberhasilan |
-|---|---|---|
-| 1 | Menyelaraskan source, image immutable, manifest, Job migrasi/verify dan Argo; merilis migration 004 setelah image M08 siap. | ImageID sesuai source release, rollout selesai, Argo Synced/Healthy, schema dan ledger tervalidasi. |
-| 2 | Memprofilkan DOCX, login dan queue dengan konkurensi, cold start dan retry yang representatif. | p95, completed jobs, backlog, RAM dan throttling dapat dikaitkan dengan SLO serta versi yang sama. |
-| 3 | Menguji rightsizing Keycloak/backend/worker, termasuk kandidat request Keycloak 768 MiB. | Tidak ada OOM atau regresi layanan; minimum replica, probes dan kontrol akses tetap bekerja. |
-| 4 | Mengganti asumsi biaya dengan metering completed checks, token/retry nyata, storage dan retensi; menguji abstract-only terhadap kualitas. | Unit-cost dapat direkonsiliasi per periode dan versi, dengan harga serta cakupan biaya yang eksplisit. |
-| 5 | Menguji penempatan lintas node, checksum, isolasi akses dan restore setelah integrasi storage tim; menambah alerting. | Dokumen/laporan tetap konsisten saat pod berpindah, restore terverifikasi, dan kegagalan terdeteksi. |
+| Prioritas | Perbaikan yang saya rencanakan                                                                                                            | Ukuran keberhasilan                                                                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 1         | Menyelaraskan source, image immutable, manifest, Job migrasi/verify dan Argo; merilis migration 004 setelah image M08 siap.               | ImageID sesuai source release, rollout selesai, Argo Synced/Healthy, schema dan ledger tervalidasi.    |
+| 2         | Memprofilkan DOCX, login dan queue dengan konkurensi, cold start dan retry yang representatif.                                            | p95, completed jobs, backlog, RAM dan throttling dapat dikaitkan dengan SLO serta versi yang sama.     |
+| 3         | Menguji rightsizing Keycloak/backend/worker, termasuk kandidat request Keycloak 768 MiB.                                                  | Tidak ada OOM atau regresi layanan; minimum replica, probes dan kontrol akses tetap bekerja.           |
+| 4         | Mengganti asumsi biaya dengan metering completed checks, token/retry nyata, storage dan retensi; menguji abstract-only terhadap kualitas. | Unit-cost dapat direkonsiliasi per periode dan versi, dengan harga serta cakupan biaya yang eksplisit. |
+| 5         | Menguji penempatan lintas node, checksum, isolasi akses dan restore setelah integrasi storage tim; menambah alerting.                     | Dokumen/laporan tetap konsisten saat pod berpindah, restore terverifikasi, dan kegagalan terdeteksi.   |
 
 ## 5. Log kontribusi ringkas dan keterlacakan Git
 
@@ -89,36 +87,36 @@ Request Keycloak 768 MiB adalah kandidat untuk diuji dengan login burst dan cold
 
 Log sebelumnya dipertahankan sebagai riwayat. Tanggal dan angka pada evidence mengacu pada saat pengujian, bukan kondisi runtime terbaru.
 
-| Waktu / tahap | Aktivitas terverifikasi | Bukti |
-|---|---|---|
-| 2026-11-23, sebelum capture | Pemeriksaan branch, dependensi, build/push dan penyelarasan runtime | `runtime-preparation.md`, konfigurasi tag image, snapshot resources/image |
-| 2026-11-23 21:20:42–21:23:22 WIB | Capture final lima sampel dan probe runtime | `live-metrics.txt`, `capture.json` |
-| 2026-11-23, setelah capture | Kalkulasi offline, model biaya, risiko dan materi laporan | `analysis.json`, `calculation-tables.md`, `finops-assumptions.json`, README dan draft laporan |
+| Waktu / tahap                     | Aktivitas terverifikasi                                             | Bukti                                                                                               |
+| --------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 2026-11-23, sebelum capture       | Pemeriksaan branch, dependensi, build/push dan penyelarasan runtime | `runtime-preparation.md`, konfigurasi tag image, snapshot resources/image                         |
+| 2026-11-23 21:20:42–21:23:22 WIB | Capture final lima sampel dan probe runtime                         | `live-metrics.txt`, `capture.json`                                                              |
+| 2026-11-23, setelah capture       | Kalkulasi offline, model biaya, risiko dan materi laporan           | `analysis.json`, `calculation-tables.md`, `finops-assumptions.json`, README dan draft laporan |
 
 ### Riwayat kontribusi kumulatif dari GitHub
 
 Commit berikut tercatat dengan author RafaelKyKy. Tanggal commit adalah tanggal pencatatan di Git; tanggal pengujian mengikuti timestamp evidence. Pernyataan lama bahwa belum ada klaim commit/push adalah catatan saat penyusunan awal, dan dilengkapi keterlacakan berikut.
 
-| Tanggal commit | Commit | Kontribusi tercatat |
-|---|---|---|
-| 2026-11-09 | `65e483f` | Baseline integrasi platform, roadmap dan evidence lab. |
-| 2026-11-09 | `e30a3d6` | Container Node.js non-root yang telah diverifikasi. |
-| 2026-11-09 | `3bdf305` | Manifest Kubernetes dan evidence validasi lokal. |
-| 2026-11-10 | `359c51c` | Verifikasi reliability deployment, rolling update dan autoscaling. |
-| 2026-11-10 | `7eeb515` | Persiapan Argo CD dan handoff integrasi CI kepada domain delivery. |
-| 2026-11-10 | `6249d45` | Pelengkapan portfolio M3 dan troubleshooting readiness. |
-| 2026-11-22 | `4592e14` | Finalisasi dokumentasi dan evidence M3. |
-| 2026-11-23 | `7dd4b0f` | Evidence kapasitas terukur, analisis FinOps dan refleksi Paket C. |
+| Tanggal commit | Commit      | Kontribusi tercatat                                                |
+| -------------- | ----------- | ------------------------------------------------------------------ |
+| 2026-11-09     | `65e483f` | Baseline integrasi platform, roadmap dan evidence lab.             |
+| 2026-11-09     | `e30a3d6` | Container Node.js non-root yang telah diverifikasi.                |
+| 2026-11-09     | `3bdf305` | Manifest Kubernetes dan evidence validasi lokal.                   |
+| 2026-11-10     | `359c51c` | Verifikasi reliability deployment, rolling update dan autoscaling. |
+| 2026-11-10     | `7eeb515` | Persiapan Argo CD dan handoff integrasi CI kepada domain delivery. |
+| 2026-11-10     | `6249d45` | Pelengkapan portfolio M3 dan troubleshooting readiness.            |
+| 2026-11-22     | `4592e14` | Finalisasi dokumentasi dan evidence M3.                            |
+| 2026-11-23     | `7dd4b0f` | Evidence kapasitas terukur, analisis FinOps dan refleksi Paket C.  |
 
 ### Pembaruan M08 dan verifikasi lanjutan
 
-| Waktu / tahap | Aktivitas terverifikasi | Bukti |
-|---|---|---|
-| 2026-12-07 | Capture idle dan workload v2, termasuk 30 DOCX, p95, retry, dan pemakaian resource | `run-20261207-idle-v2/`, `run-20261207-workload-v2/` |
-| 2026-12-07 | Kalkulasi worksheet, headroom, unit cost, dan pembaruan risk/roadmap M08 | `M08-refresh-20261207.md`, `analysis.json`, `calculation-tables.md` |
-| 2026-12-07 | Implementasi migration 004, usage repository, integrasi worker, dan tes | `source/migrations/004_ai_usage_attempts.sql`, `source/src/modules/ai/usage.repository.js`, `verification-20261207-v3/` |
-| Setelah capture 2026-12-07 | Verifikasi pemulihan image `9717c05`, Job immutable, Argo sync dan deployment healthy | Output terminal verifikasi lanjutan; `release-20261207/pre-release-*.json` hanya merekam kondisi sebelum pemulihan. |
-| 2026-12-08 | Commit dan push perubahan M08 ke branch `feat/m08-capacity-finops-refresh`, termasuk perbaikan target load test M04 | Commit `af9a409` |
-| 2026-12-08 | Pelengkapan refleksi kumulatif M03/M08 di GitHub | Commit `17adcdf` pada branch `individual-reflection` |
+| Waktu / tahap              | Aktivitas terverifikasi                                                                                               | Bukti                                                                                                                         |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07                 | Capture idle dan workload v2, termasuk 30 DOCX, p95, retry, dan pemakaian resource                                    | `run-20261207-idle-v2/`, `run-20261207-workload-v2/`                                                                      |
+| 2026-12-07                 | Kalkulasi worksheet, headroom, unit cost, dan pembaruan risk/roadmap M08                                              | `M08-refresh-20261207.md`, `analysis.json`, `calculation-tables.md`                                                     |
+| 2026-12-07                 | Implementasi migration 004, usage repository, integrasi worker, dan tes                                               | `source/migrations/004_ai_usage_attempts.sql`, `source/src/modules/ai/usage.repository.js`, `verification-20261207-v3/` |
+| Setelah capture 2026-12-07 | Verifikasi pemulihan image `9717c05`, Job immutable, Argo sync dan deployment healthy                               | Output terminal verifikasi lanjutan; `release-20261207/pre-release-*.json` hanya merekam kondisi sebelum pemulihan.         |
+| 2026-12-08                 | Commit dan push perubahan M08 ke branch `feat/m08-capacity-finops-refresh`, termasuk perbaikan target load test M04 | Commit `af9a409`                                                                                                            |
+| 2026-12-08                 | Pelengkapan refleksi kumulatif M03/M08 di GitHub                                                                      | Commit `17adcdf` pada branch `individual-reflection`                                                                      |
 
 Secara keseluruhan, M03 mengajarkan saya membuktikan bahwa workload dapat dibangun, dideploy, diperiksa dan dioperasikan. M08 melanjutkannya menjadi pertanyaan apakah kapasitas dan biayanya masuk akal untuk hasil bisnis yang dihasilkan. Pembelajaran terpenting bagi saya adalah menghubungkan keputusan dengan bukti, menjaga keterlacakan versi, menyebutkan batas pengujian, dan memprioritaskan perbaikan berdasarkan dampaknya pada layanan.

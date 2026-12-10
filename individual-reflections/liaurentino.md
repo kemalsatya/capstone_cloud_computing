@@ -8,8 +8,6 @@
 
 **Branch:** `fix/e2e-demo-and-pr-template`
 
-**Status:** draft berdasarkan aktivitas, riwayat commit, dan evidence aktual; Owner perlu meninjau kembali rumusan pembelajaran sebelum pengumpulan. Penyusunan dibantu AI.
-
 ## 1. Kontribusi dan bukti
 
 - **CI/CD, GitOps & Observability dasar (`68cd21f`, `eee48ee`, `cf78b0d`, `a9d5993`, `792d678`, `d9e9bab`, `1d7f827`):** Menyelaraskan struktur repositori capstone, menyiapkan pipeline build/tag immutable (`SHA7`), manifest Argo CD (`automation/argocd/application.yaml`), skrip rollback, provisioning dashboard SLO Grafana + target Prometheus k3d Ingress, serta menyelaraskan pipeline ke Node 22.
@@ -17,6 +15,7 @@
 - **Otomasi Verifikasi & E2E Demo (`82e607a`, `add65ab`, `dc50140`, `5681149`, `52350a1`):** Mengganti pengecekan statis menjadi skrip pengujian operasional live berbasis Bash untuk seluruh milestone `01`–`11` (`automation/scripts/tests/`), menambahkan fallback CoreDNS `host.k3d.internal` dan uji load/drift, memperbaiki injeksi secret Garage S3 ke `worker-scope` serta idempotensi seed DB, dan menyusun bukti E2E Demo 11 (`demo/e2e-live-run.txt`, `demo/panduan-demo-m3.md`, `11_evidence.jpg`).
 
 Artefak utama:
+
 - `decisions/ADR-001..009`, `decisions/adr-conformance-test.txt`, `decisions/10_evidence.jpg`
 - `architecture/journalfit-architecture.archimate`, `architecture/ARCHIMATE_SPECIFICATION.md`, `evidence/business/01_evidence.jpg`, `evidence/architecture/02_evidence.jpg`
 - `automation/argocd/application.yaml`, `automation/scripts/`, `automation/scripts/tests/`
@@ -44,9 +43,9 @@ Keputusan yang diambil adalah **memisahkan verifikasi menjadi skrip Bash modular
 
 ## 5. Log kontribusi ringkas
 
-| Waktu / tahap | Aktivitas terverifikasi | Bukti |
-|---|---|---|
-| 2026-11-09 – 2026-11-10 | Setup struktur proyek, pipeline CI/CD, manifest Argo CD, dan skrip rollback | `68cd21f`, `eee48ee`, `cf78b0d`, `a9d5993`, `a8923ea` |
-| 2026-11-17 – 2026-11-18 | Sinkronisasi manifest K8s, E2E script, provisioning Grafana/Prometheus, ADR-001..008, dan panduan pembagian tugas M2 | `792d678`, `d9e9bab`, `d416c93`, `ac5fcfc` |
+| Waktu / tahap            | Aktivitas terverifikasi                                                                                                                                         | Bukti                                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 2026-11-09 – 2026-11-10 | Setup struktur proyek, pipeline CI/CD, manifest Argo CD, dan skrip rollback                                                                                     | `68cd21f`, `eee48ee`, `cf78b0d`, `a9d5993`, `a8923ea`                                        |
+| 2026-11-17 – 2026-11-18 | Sinkronisasi manifest K8s, E2E script, provisioning Grafana/Prometheus, ADR-001..008, dan panduan pembagian tugas M2                                            | `792d678`, `d9e9bab`, `d416c93`, `ac5fcfc`                                                     |
 | 2026-11-22 – 2026-11-24 | Penambahan ADR-009 Keycloak, model ArchiMate 3.2 (`01`/`02`), ADR conformance (`10`), E2E Demo (`11`), dan refactor test suite live Bash `01`–`11` | `1d7f827`, `8d66fed`, `13ec3c5`, `2d27cc0`, `82e607a`, `067929f`, `add65ab`, `dc50140` |
-| 2026-12-02 – 2026-12-04 | Penyelarasan docs/tests pasca-PR #20 (Scope AI, Garage S3, `pg_restore`), perbaikan secret `worker-scope` & seed idempoten, serta update panduan demo M3 | `226c11d`, `5681149`, `52350a1` |
+| 2026-12-02 – 2026-12-04 | Penyelarasan docs/tests pasca-PR #20 (Scope AI, Garage S3, `pg_restore`), perbaikan secret `worker-scope` & seed idempoten, serta update panduan demo M3    | `226c11d`, `5681149`, `52350a1`                                                                  |
