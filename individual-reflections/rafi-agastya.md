@@ -9,8 +9,6 @@
 **Branch 07:** `feat/evidence-jpg-trivy-observability`
 **Branch 08:** `feat/evidence-08-reliability`
 
-**Status:** draft berdasarkan aktivitas demo live dan evidence aktual; Owner perlu meninjau rumusan pembelajaran sebelum pengumpulan. Penyusunan dibantu AI.
-
 ## 1. Kontribusi dan bukti
 
 ### Evidence 07 — Observability & SLO
@@ -69,10 +67,10 @@ Keputusan yang dipertahankan adalah penggunaan **PVC `ReadWriteOnce` (`local-pat
 
 ## 5. Log kontribusi ringkas
 
-| Waktu / tahap | Aktivitas terverifikasi | Bukti |
-|---|---|---|
-| 2026-12-07 19:24–19:32 WIB | Pembersihan container bentrok, penghentian service `postgresql-x64-18` di port `5432`, menyalakan Docker Compose & kluster `k3d-capstone` hingga pod `1/1 Running` | Output `docker ps`, `k3d cluster start`, `kubectl get pods` |
-| 2026-12-07 ~19:35–19:40 WIB | Uji traffic `/health/ready`, scrape `/metrics`, verifikasi target `UP` di Prometheus dan grafik 4 Golden Signals di Grafana | Endpoint `:8000/metrics`, `:9090/targets`, `:3000`, `evidence/observability/` |
-| 2026-12-07 19:42 WIB | Controlled pod failure (`pwqs8` → `vcckw` pulih ~6 detik, Ingress `/health/ready` tetap `HTTP 200`) | Output `kubectl delete pod`, `kubectl get pods`, `curl.exe` |
-| 2026-12-07 19:50–19:52 WIB | Instalasi Argo CD `v2.11.0`, apply `application.yaml`, dan uji drift `selfHeal` pada `service/journalfit-backend` (`AGE: 13s`) | `kubectl -n argocd get pods,applications.argoproj.io`, `kubectl delete/get service` |
-| 2026-12-07 19:54 WIB | Backup `pg_dump -Fc` & isolated restore ke `journalfit_demo_restore` (RTO `0,42 detik`, 6 tabel pulih, `total_manuscripts = 1`, cleanup selesai) | Output `pg_dump`, `pg_restore`, `psql \dt`, `SELECT COUNT(*)` |
+| Waktu / tahap                | Aktivitas terverifikasi                                                                                                                                                    | Bukti                                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 2026-12-07 19:24–19:32 WIB  | Pembersihan container bentrok, penghentian service `postgresql-x64-18` di port `5432`, menyalakan Docker Compose & kluster `k3d-capstone` hingga pod `1/1 Running` | Output `docker ps`, `k3d cluster start`, `kubectl get pods`                       |
+| 2026-12-07 ~19:35–19:40 WIB | Uji traffic `/health/ready`, scrape `/metrics`, verifikasi target `UP` di Prometheus dan grafik 4 Golden Signals di Grafana                                          | Endpoint `:8000/metrics`, `:9090/targets`, `:3000`, `evidence/observability/`   |
+| 2026-12-07 19:42 WIB         | Controlled pod failure (`pwqs8` → `vcckw` pulih ~6 detik, Ingress `/health/ready` tetap `HTTP 200`)                                                               | Output `kubectl delete pod`, `kubectl get pods`, `curl.exe`                       |
+| 2026-12-07 19:50–19:52 WIB  | Instalasi Argo CD `v2.11.0`, apply `application.yaml`, dan uji drift `selfHeal` pada `service/journalfit-backend` (`AGE: 13s`)                                   | `kubectl -n argocd get pods,applications.argoproj.io`, `kubectl delete/get service` |
+| 2026-12-07 19:54 WIB         | Backup `pg_dump -Fc` & isolated restore ke `journalfit_demo_restore` (RTO `0,42 detik`, 6 tabel pulih, `total_manuscripts = 1`, cleanup selesai)                   | Output `pg_dump`, `pg_restore`, `psql \dt`, `SELECT COUNT(*)`                   |

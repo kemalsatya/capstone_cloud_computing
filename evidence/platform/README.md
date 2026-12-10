@@ -1,6 +1,6 @@
 # Evidence platform JournalFit
 
-Pemilik pekerjaan: Anggota 2, Platform & Kubernetes Engineer. Pengujian berlangsung
+Pemilik pekerjaan: Tim 7, Platform & Kubernetes Engineer. Pengujian berlangsung
 pada 2026-11-09 dan 2026-11-10 (Asia/Jakarta). Source aplikasi awal `747c958`,
 artifact bertag source `3bdf305`, dan perubahan platform ditelusuri melalui branch
 `feat/k8s-manifests`. Timestamp serta revisi setiap pengujian dicatat pada log terkait.
@@ -30,7 +30,7 @@ artifact bertag source `3bdf305`, dan perubahan platform ditelusuri melalui bran
 | `registry-image.txt` | Build/push tag 3bdf305d106c berhasil, digest dan OCI revision tercatat. | Percobaan format metadata awal gagal; verifikasi ulang melalui parsing JSON berhasil. |
 | `registry-smoke-test.txt` | Smoke image paket dosen dipublikasikan, ditarik cluster dan melayani Ingress HTTP 200. | Request awal belum siap; hasil pengulangan tercatat. Tidak membuktikan kesehatan JournalFit. |
 | `cluster-image-network.txt` | Probe non-root UID 10001 menarik image aplikasi dengan digest cocok dan berhasil koneksi TCP PostgreSQL. | Tidak autentikasi/SQL; bukan health probe atau transaksi backend. |
-| `database-gate.txt` | Snapshot sebelum inisialisasi: journalfit belum tersedia dan pengguna saat itu meminta menunggu Anggota 1. | Status historis; lihat database-initialization.txt dan application-deployment.txt untuk kondisi berikutnya. |
+| `database-gate.txt` | Snapshot sebelum inisialisasi: journalfit belum tersedia dan pengguna saat itu meminta menunggu Tim 7. | Status historis; lihat database-initialization.txt dan application-deployment.txt untuk kondisi berikutnya. |
 | `database-initialization.txt` | Setelah pengguna mengizinkan, journalfit dibuat dan schema.sql diterapkan dalam transaksi; enam tabel/seed terverifikasi, hash SQL sama. | Menggantikan status tertunda pada database-gate.txt; bukan perubahan desain skema. |
 | `application-deployment.txt` | Apply Kustomize dan rollout berhasil; dua pod Ready, PVC Bound, Service/Ingress tersedia. | Deployment manual awal, belum melalui Argo CD. |
 | `application-transaction.txt` / `.json` | Health 200, upload DOCX referensi asli 201 dan report 200 melalui Ingress; ID/path/checksum tersimpan. | Fixture panduan lokal, bukan bukti seluruh variasi DOCX atau authorization lengkap. |
@@ -42,7 +42,7 @@ artifact bertag source `3bdf305`, dan perubahan platform ditelusuri melalui bran
 | `metrics-api-preflight.txt` / `hpa-setup.txt` | Metrics API tersedia, metrik pod terbaca, HPA CPU 70% min 2/max 3 diaktifkan. | Baseline lab, belum hasil rightsizing atau optimasi. |
 | `hpa-replica-ownership.txt` | Reapply Kustomize saat tiga replica tetap mempertahankan tiga. | Manual apply saja; integrasi Argo CD belum diuji. |
 | `hpa-timeline.jsonl` / `hpa-result.json` / `hpa-load-generator.txt` | Beban 64 worker membaca report; 19.865 request selesai tanpa kegagalan; HPA 2->3->2. | Scale dibatasi 3, CPU sempat 249% dari request; bukan bukti target CPU/SLO terpenuhi pada beban tersebut. |
-| `stage-e-final-state.txt` | Catatan pengembalian artifact ke SHA7 normal dan pemeriksaan akhir. | Cleanup lab, bukan bukti rollback pipeline Anggota 3. |
+| `stage-e-final-state.txt` | Catatan pengembalian artifact ke SHA7 normal dan pemeriksaan akhir. | Cleanup lab, bukan bukti rollback pipeline CI/CD. |
 | `argocd-installation.txt` | Argo CD v3.5.6 dari manifest resmi pinned dipasang; controller dan komponen utama Ready. | Instalasi controller saja, bukan sync aplikasi. |
 | `delivery-preflight.txt` | Application server dry-run lulus, branch belum dipublikasikan; helper menerima tag valid dan menolak tag invalid tanpa perubahan. | Application belum diterapkan; tidak ada credential atau push. |
 | `delivery-validation.txt` | Patch CI cf78b0d dapat diterapkan pada salinan terisolasi; YAML/shell dan konfigurasi Application/HPA/PVC konsisten. | Static checks, bukan run CI atau delivery end-to-end. |
@@ -63,7 +63,7 @@ pada awal hanya memasukkan package.json, package-lock.json dan src. Tambahan
 aturan dari kelompok mengizinkan .env.example sebagai contoh; .env aktual tetap
 dikecualikan dan Dockerfile tidak menyalinnya ke image.
 
-CI Anggota 3 perlu menggunakan build context `source/`, misalnya
+CI pipeline perlu menggunakan build context `source/`, misalnya
 `docker build -t <image>:<commit-sha> ./source`. Tag `platform-dev` hanya untuk
 pengujian lokal, bukan tag rilis. Pemilihan database aplikasi, penyimpanan DOCX,
 repository GitOps dan konfigurasi deployment ditetapkan sementara di

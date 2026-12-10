@@ -2,7 +2,7 @@
 
 Ruang lingkup: Bukti pemantauan operasional beban kerja, telemetri kesehatan pod dan basis data, dasbor metrik visual, serta penetapan indikator dan target tingkat layanan.
 
-Penanggung jawab: Anggota 4  
+Penanggung jawab: Tim 7  
 Alat: Prometheus, Grafana  
 Sumber: repositori JournalFit cabang milestone-per-week  
 

@@ -2,7 +2,6 @@
 
 - **Status:** Accepted
 - **Tanggal:** 2026-11-17
-- **Penanggung Jawab:** Anggota 4 (Ops) & Anggota 1 (Aplikasi)
 
 ## Context
 Sistem harus mampu membuktikan perlindungan data (backup & actual restore verification) serta menjaga efisiensi biaya (FinOps) saat mengevaluasi format naskah ilmiah.

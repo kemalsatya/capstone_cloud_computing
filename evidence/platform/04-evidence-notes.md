@@ -2,7 +2,7 @@
 
 Ruang lingkup: Bukti orkestrasi kontainer, konfigurasi deklaratif beban kerja, eksposur layanan via Ingress, probe kesehatan, dan alokasi sumber daya komputasi.
 
-Penanggung jawab: Anggota 2  
+Penanggung jawab: Tim 7  
 Platform: Kluster k3d atau k3s pada Docker lokal  
 Sumber: repositori JournalFit direktori deployment cabang milestone-per-week  
 

@@ -2,7 +2,6 @@
 
 - **Status:** Accepted
 - **Tanggal:** 2026-11-09
-- **Penanggung Jawab:** Anggota 1 (Application & Data)
 
 ## Context
 Sistem **JournalFit** menangani manajemen pengguna/tenant, unggah naskah `.docx`, ekstraksi teks (`mammoth`), evaluasi aturan format, dan pelaporan temuan. Tim beranggotakan 4 mahasiswa dengan target pengembangan cepat yang harus berjalan mulus di kluster lokal (`k3d`) dengan batas memori laptop 7.4 GiB.

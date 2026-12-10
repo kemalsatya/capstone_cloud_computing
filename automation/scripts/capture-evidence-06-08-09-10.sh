@@ -31,9 +31,9 @@ mkdir -p "$DIR_06" "$DIR_08" "$DIR_09" "$DIR_10"
 
 usage() {
   echo "Penggunaan: bash automation/scripts/capture-evidence-06-08-09-10.sh {06|08|09|10|all}"
-  echo "  06  : Jalankan & cetak bukti 06-security (Anggota 4, 1, 3)"
-  echo "  08  : Jalankan & cetak bukti 08-reliability-recovery (Anggota 4, 2)"
-  echo "  09  : Cetak worksheet 09-capacity-finops (Anggota 4, 2)"
+  echo "  06  : Jalankan & cetak bukti 06-security"
+  echo "  08  : Jalankan & cetak bukti 08-reliability-recovery"
+  echo "  09  : Cetak worksheet 09-capacity-finops"
   echo "  10  : Cetak matriks keputusan 10-decisions-adr (Semua Anggota)"
   echo "  all : Jalankan semua (06, 08, 09, 10)"
   exit 1
@@ -70,7 +70,7 @@ run_06() {
     echo "================================================================================"
     echo "  [06-SECURITY] EVIDENCE CAPTURE - JOURNALFIT (TEAM 7)"
     echo "  Timestamp : $(date -Iseconds 2>/dev/null || date)"
-    echo "  Owner     : Anggota 4 (Lead) | Support: Anggota 1 (Auth) & Anggota 3 (Trivy)"
+    echo "  Scope     : Tim 7 (JournalFit)"
     echo "================================================================================"
     echo ""
 
@@ -209,7 +209,7 @@ run_08() {
     echo "================================================================================"
     echo "  [08-RELIABILITY-RECOVERY] EVIDENCE CAPTURE - JOURNALFIT (TEAM 7)"
     echo "  Timestamp : $(date -Iseconds 2>/dev/null || date)"
-    echo "  Owner     : Anggota 4 (Backup/Restore) & Anggota 2 (Pod Failure / Self-Healing)"
+    echo "  Scope     : Tim 7 (JournalFit)"
     echo "================================================================================"
     echo ""
 
@@ -311,7 +311,7 @@ run_10() {
   {
     echo "================================================================================================================"
     echo "  [10-DECISIONS-ADR] ARCHITECTURE DECISION RECORDS MATRIX - JOURNALFIT (TEAM 7)"
-    echo "  Owners: All Team Members (Anggota 1, Anggota 2, Anggota 3, Anggota 4) | Baseline: Keycloak OIDC (Commit 2dc3593)"
+    echo "  Scope: Tim 7 (JournalFit) | Baseline: Keycloak OIDC"
     echo "================================================================================================================"
     echo ""
     printf "%-7s | %-26s | %-10s | %-20s | %-38s\n" "ID" "Keputusan Arsitektur" "Status" "Alternatif Ditolak" "Trade-Off Utama"

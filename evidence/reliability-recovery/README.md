@@ -1,7 +1,6 @@
 # 08 - Reliability & Disaster Recovery
 
 **Milestone:** M7 — Reliability & Recovery (Bobot Rubrik: 7.5%)  
-**Penanggung Jawab:** Muhammad Rafi Agastya (Paket B)  
 **Berkas Bukti Target:** `08_evidence.jpg`
 
 ---
@@ -11,7 +10,7 @@
 | Field | Detail |
 | :--- | :--- |
 | **Scope** | Pengujian keandalan workload Kubernetes (*controlled pod failure*, *self-healing*, persistensi PVC `/app/uploads`, *rolling update* tanpa kegagalan) serta verifikasi *backup* dan *isolated restore* basis data PostgreSQL (`journalfit` dan `keycloak`) beserta pengukuran RTO aktual. |
-| **Owner** | Muhammad Rafi Agastya (Paket B — Reliability & Recovery), berkoordinasi dengan baseline platform (Anggota 2) dan skrip recovery (Anggota 4). |
+| **Owner** | Tim 7 (JournalFit) |
 | **Source / Version** | Repositori `capstone_cloud_computing`, image `registry:5000/journalfit-backend:2dc3593`, Keycloak `quay.io/keycloak/keycloak:26.8.2`, PostgreSQL `17-alpine`, kluster `k3d-capstone` (`namespace: default`). |
 | **Timestamp** | 2026-11-23T05:24:59+07:00 s.d. 2026-11-23T05:54:00+07:00 (Asia/Jakarta) |
 | **Method** | (1) Menulis berkas uji ke PVC `/app/uploads/evidence-08-test.txt`, menghapus 1 pod backend secara paksa (`kubectl delete pod --wait=false`), memantau ketersediaan `/health/ready` via Service selama pemulihan, dan membandingkan checksum SHA-256 pada pod pengganti. (2) Meninjau log *rolling update* (`rolling-update-result.json`). (3) Mengeksekusi `automation/scripts/db-backup-restore.sh backup` dan merestore ke database terisolasi (`journalfit_restore_test` dan `keycloak_restore_test`) sambil mengukur durasi RTO dengan stopwatch presisi tinggi. |

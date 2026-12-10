@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS findings (
 
 -- =============================================================================
 -- Seed Initial Data for Testing & Verification
--- Sesuai skenario pengujian Anggota 1 & Anggota 4 (Tenant Isolation Test)
+-- Sesuai skenario pengujian Tim 7 (Tenant Isolation Test)
 -- =============================================================================
 
 -- Seed Tenants

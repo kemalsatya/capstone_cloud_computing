@@ -2,7 +2,7 @@
 
 Ruang lingkup: Bukti alur kerja bisnis utama, pemrosesan berkas naskah jurnal, evaluasi aturan format, dan persistensi data multi-tenant pada basis data relasional.
 
-Penanggung jawab: Anggota 1  
+Penanggung jawab: Tim 7  
 Basis data: PostgreSQL 17  
 Sumber: repositori JournalFit cabang milestone-per-week  
 

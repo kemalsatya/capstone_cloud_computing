@@ -2,7 +2,6 @@
 
 - **Status:** Accepted
 - **Tanggal:** 2026-11-17
-- **Penanggung Jawab:** Anggota 4 (Security, Ops & Recovery)
 
 ## Context
 Tim membutuhkan visibilitas terhadap ketersediaan layanan, error 5xx, dan latensi p95 tanpa menambah agen *monitoring* berat di dalam container aplikasi.

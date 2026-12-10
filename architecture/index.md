@@ -1,7 +1,6 @@
 # 02 - System Architecture & Trust Boundaries
 
 **Milestone:** M1 — Architecture Baseline (Bobot Rubrik: 15% terpadu bersama ADR)  
-**Penanggung Jawab:** Anggota 1 & Anggota 2 (Ditinjau oleh Seluruh Tim)  
 **Berkas Bukti Target:** `02_evidence.jpg`
 
 ---
@@ -11,7 +10,7 @@
 | Field | Detail |
 | :--- | :--- |
 | **Scope** | Desain arsitektur end-to-end cloud-native sistem JournalFit: integrasi Identity Provider (Keycloak OIDC), API Gateway (Traefik Ingress), beban kerja komputasi (Express 5 backend pod ber-HPA), penyimpanan persisten (PVC RWO + PostgreSQL 17 multi-tenant), observabilitas (Prometheus & Grafana), serta jalur pengiriman otomatis (CI GitHub Actions & GitOps Argo CD). |
-| **Owner** | Anggota 1 (Implementasi modular monolith & integrasi JWKS), Anggota 2 (Topologi k3d, Ingress Traefik, manifest K8s, & boundaries), didukung Anggota 3 (Argo CD & CI/CD) dan Anggota 4 (Audit security context & isolasi tenant). |
+| **Owner** | Tim 7 (JournalFit) |
 | **Source / Version** | `architecture/index.md`, `deployment/*.yaml`, `deployment/keycloak/*.yaml`, `source/src/app.js`, `source/src/common/middlewares/auth.js`, commit `1d7f827` (Keycloak OIDC baseline). |
 | **Timestamp** | Baseline arsitektur awal: 2026-11-09 \| Sinkronisasi Keycloak OIDC: 2026-11-22 |
 | **Method** | Analisis dekomposisi komponen C4 Container Level, pemetaan batas kepercayaan (*trust boundaries*), analisis batas kegagalan (*failure boundaries*), serta verifikasi runtime kluster k3d. |

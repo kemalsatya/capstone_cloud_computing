@@ -1,7 +1,6 @@
 # 02 - System Architecture & Trust Boundaries
 
 **Milestone:** M1 — Architecture Baseline (Bobot Rubrik: 15% terpadu bersama ADR)  
-**Penanggung Jawab:** Anggota 1 & Anggota 2 (Ditinjau oleh Seluruh Tim)  
 **Berkas Bukti Target:** `02_evidence.jpg`
 
 ---
@@ -11,7 +10,7 @@
 | Field | Detail |
 | :--- | :--- |
 | **Scope** | Desain arsitektur end-to-end cloud-native sistem JournalFit: integrasi Identity Provider (Keycloak OIDC), API Gateway (Traefik Ingress), beban kerja komputasi (Express 5 backend pod ber-HPA + async workers `worker-format` & `worker-scope` via `pg-boss`), penyimpanan persisten (`Garage S3` + PVC RWO + PostgreSQL 17 multi-tenant), observabilitas internal (`:9100`/`:9101` → Prometheus & Grafana), serta jalur pengiriman otomatis (CI GitHub Actions & GitOps Argo CD). |
-| **Owner** | Anggota 1 (Implementasi modular monolith, workers, Garage S3, Scope AI & JWKS), Anggota 2 (Topologi k3d, Ingress Traefik, manifest K8s, & boundaries), didukung Anggota 3 (Argo CD & CI/CD) dan Anggota 4 (Audit security context & isolasi tenant). |
+| **Owner** | Tim 7 (JournalFit) |
 | **Source / Version** | `architecture/index.md`, `architecture/journalfit-architecture.archimate`, `deployment/*.yaml`, `deployment/keycloak/*.yaml`, `deployment/garage/*.yaml`, `source/src/app.js`, `source/src/worker.js`, commit `main` (`f2f81bf`, tag `be509cd`). |
 | **Timestamp** | Baseline arsitektur awal: 2026-11-09 \| Sinkronisasi Keycloak OIDC: 2026-11-22 \| Sinkronisasi PR #20 (Garage S3, Scope Worker, Internal Metrics): 2026-12-02 |
 | **Method** | Analisis dekomposisi komponen C4 Container Level & ArchiMate 3.2 (4 views), pemetaan batas kepercayaan (*trust boundaries*), analisis batas kegagalan (*failure boundaries*), serta verifikasi runtime kluster k3d. |
