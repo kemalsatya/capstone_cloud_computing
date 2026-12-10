@@ -70,7 +70,7 @@ run_06() {
     echo "================================================================================"
     echo "  [06-SECURITY] EVIDENCE CAPTURE - JOURNALFIT (TEAM 7)"
     echo "  Timestamp : $(date -Iseconds 2>/dev/null || date)"
-    echo "  Scope     : Tim 7 (JournalFit)
+    echo "  Scope     : Tim 7 (JournalFit)"
     echo "================================================================================"
     echo ""
 
@@ -209,7 +209,7 @@ run_08() {
     echo "================================================================================"
     echo "  [08-RELIABILITY-RECOVERY] EVIDENCE CAPTURE - JOURNALFIT (TEAM 7)"
     echo "  Timestamp : $(date -Iseconds 2>/dev/null || date)"
-    echo "  Scope     : Tim 7 (JournalFit)
+    echo "  Scope     : Tim 7 (JournalFit)"
     echo "================================================================================"
     echo ""
 
@@ -311,7 +311,7 @@ run_10() {
   {
     echo "================================================================================================================"
     echo "  [10-DECISIONS-ADR] ARCHITECTURE DECISION RECORDS MATRIX - JOURNALFIT (TEAM 7)"
-    echo "  Scope: Tim 7 (JournalFit) | Baseline: Keycloak OIDC
+    echo "  Scope: Tim 7 (JournalFit) | Baseline: Keycloak OIDC"
     echo "================================================================================================================"
     echo ""
     printf "%-7s | %-26s | %-10s | %-20s | %-38s\n" "ID" "Keputusan Arsitektur" "Status" "Alternatif Ditolak" "Trade-Off Utama"
